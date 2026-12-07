@@ -35,7 +35,7 @@ const navigation = [
   },
   {
     name: "Projects",
-    href: "/projects",
+    href: "/project",
     icon: FolderOpen,
   },
   {

@@ -1,10 +1,10 @@
-import Setting from "@/views/admin/setting/Setting";
+import Settings from "@/views/admin/settings/Settings";
 
 
 export default function AdminSettingsPage() {
   return (
     <>
-      <Setting />
+      <Settings />
     </>
   );
 }

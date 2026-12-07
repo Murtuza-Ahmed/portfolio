@@ -9,7 +9,7 @@ Built with Next.js 16, TypeScript, MongoDB, and styled with a custom
 
 ---
 
-## ✨ Features
+##  Features
 
 ### Public site
 
@@ -51,7 +51,7 @@ Full content management — no code changes needed to update the site:
 
 ---
 
-## 🛠️ Tech stack
+##  Tech stack
 
 | Layer      | Technology                                                   |
 | ---------- | ------------------------------------------------------------ |
@@ -68,7 +68,7 @@ Full content management — no code changes needed to update the site:
 
 ---
 
-## 🚀 Getting started
+##  Getting started
 
 ### Prerequisites
 
@@ -127,7 +127,7 @@ http://localhost:3000/admin.
 
 ---
 
-## 📁 Project structure
+##  Project structure
 
 ```
 app/
@@ -169,7 +169,7 @@ public/              # project screenshots, resume PDF
 
 ---
 
-## 🌐 Deployment (Vercel)
+##  Deployment (Vercel)
 
 1. Push to GitHub and import the repo in Vercel.
 2. Add **all** environment variables from `.env.local` in the Vercel
@@ -180,7 +180,7 @@ public/              # project screenshots, resume PDF
 
 ---
 
-## 📝 Notes
+##  Notes
 
 - New registrations are created with the `user` role — admin access is only
   granted via the seeded account or by an existing admin.
@@ -189,6 +189,6 @@ public/              # project screenshots, resume PDF
 - The contact endpoint stores the message **before** sending the email, so a
   mail-provider outage never loses a submission.
 
-## 📄 License
+##  License
 
 MIT — feel free to use this as inspiration for your own portfolio.

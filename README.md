@@ -2,7 +2,7 @@
 
 My personal portfolio website — a full-stack Next.js application with a public
 portfolio site and a complete admin panel to manage every piece of content.
-Built with Next.js 14, TypeScript, MongoDB, and styled with a custom
+Built with Next.js 16, TypeScript, MongoDB, and styled with a custom
 "Midnight Forge" design system (deep black `#050505` + amber `#FFB238`).
 
 **Repository:** https://github.com/Murtuza-Ahmed/portfolio
@@ -55,7 +55,7 @@ Full content management — no code changes needed to update the site:
 
 | Layer      | Technology                                                   |
 | ---------- | ------------------------------------------------------------ |
-| Framework  | Next.js 14 (App Router), React 19, TypeScript                |
+| Framework  | Next.js 16 (App Router), React 19, TypeScript                |
 | Styling    | Tailwind CSS v4, custom "Midnight Forge" design tokens       |
 | Fonts      | Space Grotesk, JetBrains Mono, Hanken Grotesk (`next/font`)  |
 | Database   | MongoDB + Mongoose                                           |
@@ -72,7 +72,7 @@ Full content management — no code changes needed to update the site:
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20+
 - A MongoDB database (local or [MongoDB Atlas](https://www.mongodb.com/atlas))
 
 ### 1. Clone and install
@@ -85,7 +85,7 @@ npm install
 
 ### 2. Environment variables
 
-Create a `.env.local` file in the project root:
+Copy `.env.example` to `.env.local` and fill in the values:
 
 ```env
 # Required
@@ -139,15 +139,21 @@ app/
     contact/         # contact submissions + Resend notification
     admin/           # protected CRUD for every resource
     auth/            # login / logout / me
-components/          # navigation, footer, forge design-system helpers, ui/
+components/          # navigation, footer, forge helpers, admin/, auth/, ui/
+hooks/               # use-toast, use-mobile
 views/
   home|about|projects|resume|contact/   # public page views
   admin/             # admin page views
 models/              # Mongoose models (Project, Skill, Experience, …)
 lib/
+  auth/              # JWT + password helpers
+  database/          # MongoDB connection
+  cloudinary/        # image/resume uploads
+  contexts/          # AuthContext (+ useAuth)
   validations/       # Yup schemas
-  utils/api.ts       # pagination / filter / response helpers
+  utils/             # cn helper, API response helpers, rate limiting
 scripts/seed.ts      # admin seeding (npm run admin)
+public/              # project screenshots, resume PDF
 ```
 
 ### Key API routes

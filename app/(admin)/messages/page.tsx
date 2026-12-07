@@ -1,10 +1,10 @@
-import Message from "@/views/admin/message/Message";
+import Messages from "@/views/admin/messages/Messages";
 
 
 export default function AdminMessagesPage() {
   return (
     <>
-      <Message />
+      <Messages />
     </>
   );
 }

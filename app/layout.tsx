@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { MicrosoftClarity } from "@/components/microsoft-clarity";
 
 
 const spaceGrotesk = Space_Grotesk({
@@ -138,6 +139,7 @@ export default function RootLayout({
         </ThemeProvider>
         <SpeedInsights />
         <Analytics />
+        <MicrosoftClarity />
       </body>
     </html>
   );

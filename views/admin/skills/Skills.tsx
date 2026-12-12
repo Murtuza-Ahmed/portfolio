@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -70,7 +70,8 @@ const emptyForm: SkillFormState = {
 
 export default function Skills() {
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [completedRequest, setCompletedRequest] =
+    useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -81,13 +82,11 @@ export default function Skills() {
   const [saving, setSaving] = useState(false);
   const [typeFilter, setTypeFilter] = useState<"all" | SkillType>("all");
 
-  useEffect(() => {
-    fetchSkills();
-  }, [currentPage, searchTerm, typeFilter]);
+  const requestKey = `${currentPage}|${searchTerm}|${typeFilter}`;
+  const loading = completedRequest !== requestKey;
 
-  const fetchSkills = async () => {
+  const loadSkills = useCallback(async () => {
     try {
-      setLoading(true);
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: "10",
@@ -98,15 +97,38 @@ export default function Skills() {
       const response = await axios.get(`/api/admin/skills?${params}`);
       if (response.data.success) {
         const data: SkillsResponse = response.data;
-        setSkills(data.data);
-        setTotalPages(data.pagination.totalPages);
+        return { items: data.data, totalPages: data.pagination.totalPages };
       }
     } catch (error) {
       console.error("Failed to fetch skills:", error);
-    } finally {
-      setLoading(false);
     }
-  };
+    return null;
+  }, [currentPage, searchTerm, typeFilter]);
+
+  const applySkills = useCallback(
+    (result: Awaited<ReturnType<typeof loadSkills>>) => {
+      if (result) {
+        setSkills(result.items);
+        setTotalPages(result.totalPages);
+      }
+      setCompletedRequest(requestKey);
+    },
+    [requestKey],
+  );
+
+  const fetchSkills = useCallback(async () => {
+    applySkills(await loadSkills());
+  }, [loadSkills, applySkills]);
+
+  useEffect(() => {
+    let ignore = false;
+    loadSkills().then((result) => {
+      if (!ignore) applySkills(result);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [loadSkills, applySkills]);
 
   const openAddDialog = () => {
     setEditingId(null);

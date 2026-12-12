@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -36,25 +37,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const isAuthenticated = !!user;
   const isAdmin = user?.role === "admin";
 
-  // Check if user is authenticated on mount
-  useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async (): Promise<User | null> => {
     try {
       const response = await axios.get("/api/auth/me");
 
       if (response.data.success) {
-        setUser(response.data.data);
+        return response.data.data;
       }
     } catch (error) {
       console.error("Auth check failed:", error);
-      setUser(null);
-    } finally {
-      setLoading(false);
     }
-  };
+    return null;
+  }, []);
+
+  // Check if user is authenticated on mount
+  useEffect(() => {
+    let ignore = false;
+    checkAuth().then((authUser) => {
+      if (ignore) return;
+      setUser(authUser);
+      setLoading(false);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [checkAuth]);
 
   const login = async (credentials: LoginForm): Promise<AuthResponse> => {
     try {

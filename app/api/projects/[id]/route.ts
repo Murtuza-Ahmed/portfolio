@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     return NextResponse.json(createSuccessResponse(project, "Project retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get public project error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve project"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

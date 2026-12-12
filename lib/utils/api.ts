@@ -11,6 +11,13 @@ export function createSuccessResponse<T>(data: T, message = "Success"): ApiRespo
   }
 }
 
+// Narrow an unknown thrown value to its message, if it has one.
+// Validation libraries (Yup) throw Error instances, so this preserves
+// the message those catch blocks used to read off `error: any`.
+export function getErrorMessage(error: unknown): string | undefined {
+  return error instanceof Error ? error.message : undefined
+}
+
 export function createErrorResponse(message: string, error?: string): ApiResponse {
   return {
     success: false,
@@ -61,8 +68,20 @@ export function buildSortQuery(
   return { [field]: sortOrder === "asc" ? 1 : -1 }
 }
 
-export function buildFilterQuery(filters: FilterParams): Record<string, any> {
-  const query: Record<string, any> = {}
+// Shape of the MongoDB filter buildFilterQuery produces. Declared
+// explicitly instead of Record<string, any> so callers passing it to
+// Model.find()/countDocuments() stay type-checked.
+export interface FilterQueryShape {
+  $or?: Record<string, { $regex: string; $options: string }>[]
+  status?: string
+  role?: string
+  featured?: boolean
+  technologies?: { $in: string[] }
+  createdAt?: { $gte?: Date; $lte?: Date }
+}
+
+export function buildFilterQuery(filters: FilterParams): FilterQueryShape {
+  const query: FilterQueryShape = {}
 
   if (filters.search) {
     const safeSearch = escapeRegExp(filters.search)

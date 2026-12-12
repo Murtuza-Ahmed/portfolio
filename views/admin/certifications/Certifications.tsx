@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -45,7 +45,8 @@ const emptyForm: CertificationFormState = {
 
 export default function Certifications() {
   const [certifications, setCertifications] = useState<Certification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [completedRequest, setCompletedRequest] =
+    useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -55,13 +56,11 @@ export default function Certifications() {
   const [dialogError, setDialogError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchCertifications();
-  }, [currentPage, searchTerm]);
+  const requestKey = `${currentPage}|${searchTerm}`;
+  const loading = completedRequest !== requestKey;
 
-  const fetchCertifications = async () => {
+  const loadCertifications = useCallback(async () => {
     try {
-      setLoading(true);
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: "10",
@@ -71,15 +70,38 @@ export default function Certifications() {
       const response = await axios.get(`/api/admin/certifications?${params}`);
       if (response.data.success) {
         const data: CertificationsResponse = response.data;
-        setCertifications(data.data);
-        setTotalPages(data.pagination.totalPages);
+        return { items: data.data, totalPages: data.pagination.totalPages };
       }
     } catch (error) {
       console.error("Failed to fetch certifications:", error);
-    } finally {
-      setLoading(false);
     }
-  };
+    return null;
+  }, [currentPage, searchTerm]);
+
+  const applyCertifications = useCallback(
+    (result: Awaited<ReturnType<typeof loadCertifications>>) => {
+      if (result) {
+        setCertifications(result.items);
+        setTotalPages(result.totalPages);
+      }
+      setCompletedRequest(requestKey);
+    },
+    [requestKey],
+  );
+
+  const fetchCertifications = useCallback(async () => {
+    applyCertifications(await loadCertifications());
+  }, [loadCertifications, applyCertifications]);
+
+  useEffect(() => {
+    let ignore = false;
+    loadCertifications().then((result) => {
+      if (!ignore) applyCertifications(result);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [loadCertifications, applyCertifications]);
 
   const openAddDialog = () => {
     setEditingId(null);
@@ -119,9 +141,11 @@ export default function Certifications() {
       }
       setDialogOpen(false);
       fetchCertifications();
-    } catch (error: any) {
+    } catch (error) {
       setDialogError(
-        error.response?.data?.message ||
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) ||
           "Failed to save certification. Please try again."
       );
     } finally {

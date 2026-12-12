@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     return NextResponse.json(createSuccessResponse(message, "Message retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get message error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve message"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -54,7 +54,7 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     return NextResponse.json(createSuccessResponse(message, "Message status updated successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Update message error:", error)
     return NextResponse.json(createErrorResponse("Failed to update message"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -78,7 +78,7 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
     }
 
     return NextResponse.json(createSuccessResponse(null, "Message deleted successfully"), { status: HTTP_STATUS.OK })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Delete message error:", error)
     return NextResponse.json(createErrorResponse("Failed to delete message"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

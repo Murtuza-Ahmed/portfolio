@@ -12,6 +12,7 @@ import {
   Target,
   Heart,
   Loader2,
+  type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
 import type { About as AboutType, Skill } from "@/lib/types";
@@ -20,14 +21,14 @@ function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
 
-const interestIcons: Record<string, any> = {
+const interestIcons: Record<string, LucideIcon> = {
   Coffee: Coffee,
   Photography: Camera,
   Music: Music,
   Reading: BookOpen,
 };
 
-const valueIcons: Record<string, any> = {
+const valueIcons: Record<string, LucideIcon> = {
   "Quality First": Target,
   Collaboration: Users,
   "Continuous Learning": Award,
@@ -104,10 +105,10 @@ function SkillTabs({ skills }: { skills: Skill[] }) {
           return (
             <div
               key={skill._id}
-              className="group rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(255,178,56,0.45)] hover:bg-[rgba(255,178,56,0.05)] hover:shadow-[0_10px_32px_-12px_rgba(255,178,56,0.4)]"
+              className="group rounded-xl border border-forge-line bg-black/[0.02] dark:bg-white/[0.02] px-4 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(255,178,56,0.45)] hover:bg-[rgba(255,178,56,0.05)] hover:shadow-[0_10px_32px_-12px_rgba(255,178,56,0.4)]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 truncate text-sm font-medium text-white/80 transition-colors duration-300 group-hover:text-white">
+                <span className="flex items-center gap-2 truncate text-sm font-medium text-foreground/80 transition-colors duration-300 group-hover:text-foreground">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-forge-amber/50 transition-all duration-300 group-hover:bg-forge-amber group-hover:shadow-[0_0_8px_rgba(255,178,56,0.9)]" />
                   <span className="truncate">{skill.name}</span>
                 </span>
@@ -115,7 +116,7 @@ function SkillTabs({ skills }: { skills: Skill[] }) {
                   {pct}%
                 </span>
               </div>
-              <div className="h-1 w-0 overflow-hidden rounded-full bg-white/10 transition-all duration-500 ease-out group-hover:mt-2.5 group-hover:w-full">
+              <div className="h-1 w-0 overflow-hidden rounded-full bg-black/10 dark:bg-white/10 transition-all duration-500 ease-out group-hover:mt-2.5 group-hover:w-full">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#8a5c09] to-[#ffb238]"
                   style={{ width: `${pct}%` }}

@@ -5,6 +5,7 @@ import { educationSchema, paginationSchema, filterSchema } from "@/lib/validatio
 import {
   createSuccessResponse,
   createErrorResponse,
+  getErrorMessage,
   createPaginatedResponse,
   buildSortQuery,
   buildFilterQuery,
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
         status: HTTP_STATUS.OK,
       },
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get educations error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve educations"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -59,8 +60,8 @@ export async function POST(request: NextRequest) {
     let educationData: Record<string, unknown>
     try {
       educationData = (await educationSchema.validate(body, { stripUnknown: true })) as Record<string, unknown>
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -71,7 +72,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(education, "Education created successfully"), {
       status: HTTP_STATUS.CREATED,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Create education error:", error)
     return NextResponse.json(createErrorResponse("Failed to create education"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

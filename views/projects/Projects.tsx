@@ -165,14 +165,14 @@ function ProjectCard({
 
 function ProjectSkeleton() {
   return (
-    <div className="relative aspect-[16/13] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] sm:aspect-[4/5]">
-      <Skeleton className="absolute inset-0 h-full w-full rounded-none bg-white/5" />
+    <div className="relative aspect-[16/13] overflow-hidden rounded-2xl border border-forge-line bg-black/[0.02] dark:bg-white/[0.02] sm:aspect-[4/5]">
+      <Skeleton className="absolute inset-0 h-full w-full rounded-none bg-black/5 dark:bg-white/5" />
       <div className="absolute inset-x-0 bottom-0 space-y-3 p-5">
-        <Skeleton className="h-5 w-2/3 bg-white/10" />
+        <Skeleton className="h-5 w-2/3 bg-black/10 dark:bg-white/10" />
         <div className="flex gap-2">
-          <Skeleton className="h-6 w-16 rounded-full bg-white/10" />
-          <Skeleton className="h-6 w-16 rounded-full bg-white/10" />
-          <Skeleton className="h-6 w-16 rounded-full bg-white/10" />
+          <Skeleton className="h-6 w-16 rounded-full bg-black/10 dark:bg-white/10" />
+          <Skeleton className="h-6 w-16 rounded-full bg-black/10 dark:bg-white/10" />
+          <Skeleton className="h-6 w-16 rounded-full bg-black/10 dark:bg-white/10" />
         </div>
       </div>
     </div>
@@ -181,16 +181,26 @@ function ProjectSkeleton() {
 
 export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [completedRequest, setCompletedRequest] =
+    useState<string | null>(null);
+  const [requestError, setRequestError] = useState<{
+    key: string;
+    message: string;
+  } | null>(null);
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [sort, setSort] = useState<SortOption>("newest");
   const [page, setPage] = useState(1);
+  const [attempt, setAttempt] = useState(0);
   const [totalItems, setTotalItems] = useState(0);
 
-  const fetchProjects = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const requestKey = `${page}|${featuredOnly}|${sort}|${attempt}`;
+  const loading = completedRequest !== requestKey;
+  const error =
+    requestError?.key === requestKey ? requestError.message : null;
+
+  const loadProjects = useCallback(async (): Promise<
+    { list: Project[]; totalItems: number } | { error: string }
+  > => {
     try {
       const params = new URLSearchParams({
         page: String(page),
@@ -216,23 +226,39 @@ export default function Projects() {
       }
 
       const list = Array.isArray(data.data) ? data.data : [];
-      // Page 1 replaces the list; later pages append (Load More)
-      setProjects((prev) => (page === 1 ? list : [...prev, ...list]));
-      setTotalItems(data.pagination?.totalItems ?? list.length);
+      return {
+        list,
+        totalItems: data.pagination?.totalItems ?? list.length,
+      };
     } catch (err) {
       console.error("Failed to fetch projects:", err);
-      setError(
-        err instanceof Error ? err.message : "Failed to load projects",
-      );
-      setProjects([]);
-    } finally {
-      setLoading(false);
+      return {
+        error:
+          err instanceof Error ? err.message : "Failed to load projects",
+      };
     }
   }, [page, featuredOnly, sort]);
 
   useEffect(() => {
-    fetchProjects();
-  }, [fetchProjects]);
+    let ignore = false;
+    loadProjects().then((result) => {
+      if (ignore) return;
+      if ("error" in result) {
+        setRequestError({ key: requestKey, message: result.error });
+        setProjects([]);
+      } else {
+        // Page 1 replaces the list; later pages append (Load More)
+        setProjects((prev) =>
+          page === 1 ? result.list : [...prev, ...result.list],
+        );
+        setTotalItems(result.totalItems);
+      }
+      setCompletedRequest(requestKey);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [loadProjects, page, requestKey]);
 
   return (
     <div className="relative">
@@ -339,7 +365,7 @@ export default function Projects() {
               <button
                 type="button"
                 className="forge-btn-ghost mt-6 px-5 py-2.5 text-sm"
-                onClick={fetchProjects}
+                onClick={() => setAttempt((a) => a + 1)}
               >
                 Try again
               </button>

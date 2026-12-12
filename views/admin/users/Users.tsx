@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type FormEvent } from "react"
+import { useCallback, useEffect, useState, type FormEvent } from "react"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
 import { AdminHeader } from "@/components/admin/AdminHeader"
@@ -41,7 +41,8 @@ const emptyUserForm = {
 
 export default function Users() {
   const [users, setUsers] = useState<User[]>([])
-  const [loading, setLoading] = useState(true)
+  const [completedRequest, setCompletedRequest] =
+    useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
@@ -51,13 +52,11 @@ export default function Users() {
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    fetchUsers()
-  }, [currentPage, searchTerm])
+  const requestKey = `${currentPage}|${searchTerm}`
+  const loading = completedRequest !== requestKey
 
-  const fetchUsers = async () => {
+  const loadUsers = useCallback(async () => {
     try {
-      setLoading(true)
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: "10",
@@ -67,15 +66,38 @@ export default function Users() {
       const response = await axios.get(`/api/admin/users?${params}`)
       if (response.data.success) {
         const data: UsersResponse = response.data
-        setUsers(data.data)
-        setTotalPages(data.pagination.totalPages)
+        return { items: data.data, totalPages: data.pagination.totalPages }
       }
     } catch (error) {
       console.error("Failed to fetch users:", error)
-    } finally {
-      setLoading(false)
     }
-  }
+    return null
+  }, [currentPage, searchTerm])
+
+  const applyUsers = useCallback(
+    (result: Awaited<ReturnType<typeof loadUsers>>) => {
+      if (result) {
+        setUsers(result.items)
+        setTotalPages(result.totalPages)
+      }
+      setCompletedRequest(requestKey)
+    },
+    [requestKey],
+  )
+
+  const fetchUsers = useCallback(async () => {
+    applyUsers(await loadUsers())
+  }, [loadUsers, applyUsers])
+
+  useEffect(() => {
+    let ignore = false
+    loadUsers().then((result) => {
+      if (!ignore) applyUsers(result)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [loadUsers, applyUsers])
 
   const handleDeleteUser = async (userId: string) => {
     if (!confirm("Are you sure you want to delete this user?")) return
@@ -148,8 +170,12 @@ export default function Users() {
       } else {
         fetchUsers()
       }
-    } catch (err: any) {
-      setFormError(err.response?.data?.message || "Failed to save user")
+    } catch (err) {
+      setFormError(
+        (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Failed to save user"
+      )
     } finally {
       setSaving(false)
     }

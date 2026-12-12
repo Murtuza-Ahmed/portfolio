@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import User from "@/models/User"
 import Project from "@/models/Project"
@@ -13,7 +13,7 @@ import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/u
 import type { DashboardStats } from "@/lib/types/api"
 
 // GET /api/admin/dashboard - Get dashboard statistics
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
       Education.countDocuments(),
       Experience.countDocuments(),
       Certification.countDocuments(),
-      Project.aggregate([
+      Project.aggregate<{ _id: string; count: number }>([
         {
           $group: {
             _id: "$status",
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
           },
         },
       ]),
-      ContactMessage.aggregate([
+      ContactMessage.aggregate<{ _id: string; count: number }>([
         {
           $group: {
             _id: "$status",
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
       completed: 0,
       archived: 0,
     }
-    projectsByStatus.forEach((item: any) => {
+    projectsByStatus.forEach((item) => {
       projectStatusCounts[item._id as keyof typeof projectStatusCounts] = item.count
     })
 
@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
       read: 0,
       replied: 0,
     }
-    messagesByStatus.forEach((item: any) => {
+    messagesByStatus.forEach((item) => {
       messageStatusCounts[item._id as keyof typeof messageStatusCounts] = item.count
     })
 
@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(stats, "Dashboard statistics retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(createErrorResponse("Failed to retrieve dashboard statistics"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
     })

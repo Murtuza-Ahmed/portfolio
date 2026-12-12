@@ -5,7 +5,7 @@ import User from "@/models/User"
 import { hashPassword } from "@/lib/auth/password"
 import { verifyToken } from "@/lib/auth/jwt"
 import { userUpdateSchema } from "@/lib/validations/schemas"
-import { createSuccessResponse, createErrorResponse, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
+import { createSuccessResponse, createErrorResponse, getErrorMessage, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
 
 // GET /api/admin/users/[id] - Get user by ID
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     }
 
     return NextResponse.json(createSuccessResponse(user, "User retrieved successfully"), { status: HTTP_STATUS.OK })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get user error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve user"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -46,8 +46,8 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     // Validate request body
     try {
       await userUpdateSchema.validate(body, { stripUnknown: true })
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -87,7 +87,7 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     return NextResponse.json(createSuccessResponse(userResponse, "User updated successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Update user error:", error)
     return NextResponse.json(createErrorResponse("Failed to update user"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -133,7 +133,7 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
     await User.findByIdAndDelete(params.id)
 
     return NextResponse.json(createSuccessResponse(null, "User deleted successfully"), { status: HTTP_STATUS.OK })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Delete user error:", error)
     return NextResponse.json(createErrorResponse("Failed to delete user"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

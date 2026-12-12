@@ -5,11 +5,13 @@ import { projectSchema, paginationSchema, filterSchema } from "@/lib/validations
 import {
   createSuccessResponse,
   createErrorResponse,
+  getErrorMessage,
   createPaginatedResponse,
   buildSortQuery,
   buildFilterQuery,
   HTTP_STATUS,
 } from "@/lib/utils/api"
+import type { FilterParams } from "@/lib/types/api"
 
 const PROJECT_SORT_FIELDS = ["createdAt", "updatedAt", "title", "status", "featured"]
 
@@ -22,7 +24,7 @@ export async function GET(request: NextRequest) {
     const queryParams = Object.fromEntries(searchParams.entries())
 
     // Validate pagination and filter parameters
-    let page: number, limit: number, sortBy: string | undefined, sortOrder: "asc" | "desc", filters: any
+    let page: number, limit: number, sortBy: string | undefined, sortOrder: "asc" | "desc", filters: FilterParams
     try {
       const pagination = await paginationSchema.validate(queryParams)
       page = pagination.page
@@ -30,8 +32,8 @@ export async function GET(request: NextRequest) {
       sortBy = pagination.sortBy
       sortOrder = pagination.sortOrder === "asc" ? "asc" : "desc"
       filters = await filterSchema.validate(queryParams)
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -55,7 +57,7 @@ export async function GET(request: NextRequest) {
         status: HTTP_STATUS.OK,
       },
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get projects error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve projects"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -75,8 +77,8 @@ export async function POST(request: NextRequest) {
     let projectData: Record<string, unknown>
     try {
       projectData = (await projectSchema.validate(body, { stripUnknown: true })) as Record<string, unknown>
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -88,7 +90,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(project, "Project created successfully"), {
       status: HTTP_STATUS.CREATED,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Create project error:", error)
     return NextResponse.json(createErrorResponse("Failed to create project"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

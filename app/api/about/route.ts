@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import About from "@/models/About"
 import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
@@ -14,11 +14,11 @@ function getDefaultAbout() {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
-    let about = await About.findOne()
+    const about = await About.findOne()
 
     if (!about) {
       const defaults = getDefaultAbout()
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(about, "About content retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get about error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve about content"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

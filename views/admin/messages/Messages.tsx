@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -30,20 +30,19 @@ import type { ContactMessagesResponse } from "@/lib/types/api";
 
 export default function Messages() {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [completedRequest, setCompletedRequest] =
+    useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [viewingMessage, setViewingMessage] =
     useState<ContactMessage | null>(null);
 
-  useEffect(() => {
-    fetchMessages();
-  }, [currentPage, searchTerm]);
+  const requestKey = `${currentPage}|${searchTerm}`;
+  const loading = completedRequest !== requestKey;
 
-  const fetchMessages = async () => {
+  const loadMessages = useCallback(async () => {
     try {
-      setLoading(true);
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: "10",
@@ -53,15 +52,38 @@ export default function Messages() {
       const response = await axios.get(`/api/admin/messages?${params}`);
       if (response.data.success) {
         const data: ContactMessagesResponse = response.data;
-        setMessages(data.data);
-        setTotalPages(data.pagination.totalPages);
+        return { items: data.data, totalPages: data.pagination.totalPages };
       }
     } catch (error) {
       console.error("Failed to fetch messages:", error);
-    } finally {
-      setLoading(false);
     }
-  };
+    return null;
+  }, [currentPage, searchTerm]);
+
+  const applyMessages = useCallback(
+    (result: Awaited<ReturnType<typeof loadMessages>>) => {
+      if (result) {
+        setMessages(result.items);
+        setTotalPages(result.totalPages);
+      }
+      setCompletedRequest(requestKey);
+    },
+    [requestKey],
+  );
+
+  const fetchMessages = useCallback(async () => {
+    applyMessages(await loadMessages());
+  }, [loadMessages, applyMessages]);
+
+  useEffect(() => {
+    let ignore = false;
+    loadMessages().then((result) => {
+      if (!ignore) applyMessages(result);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [loadMessages, applyMessages]);
 
   const handleUpdateStatus = async (messageId: string, status: string) => {
     try {

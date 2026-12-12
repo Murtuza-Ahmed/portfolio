@@ -81,9 +81,12 @@ function RotatingTechStack({ skills }: { skills: Skill[] }) {
   const [fading, setFading] = useState(false);
   const timeoutRef = useRef<number | null>(null);
 
-  useEffect(() => {
+  // Reset the rotation when the number of groups changes (e.g. skills load).
+  const [prevGroupCount, setPrevGroupCount] = useState(groups.length);
+  if (prevGroupCount !== groups.length) {
+    setPrevGroupCount(groups.length);
     setIndex(0);
-  }, [groups.length]);
+  }
 
   useEffect(() => {
     if (groups.length <= 1) return;
@@ -147,7 +150,7 @@ function RotatingTechStack({ skills }: { skills: Skill[] }) {
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   i === index
                     ? "w-6 bg-forge-amber"
-                    : "w-1.5 bg-white/20 hover:bg-white/40"
+                    : "w-1.5 bg-black/20 hover:bg-black/40 dark:bg-white/20 dark:hover:bg-white/40"
                 }`}
               />
             ))}
@@ -220,7 +223,7 @@ export default function Home() {
           </ForgeReveal>
 
           <ForgeReveal delay={100}>
-            <h1 className="forge-h1 mt-8">Hi, I'm Murtuza Ahmed</h1>
+            <h1 className="forge-h1 mt-8">Hi, I&apos;m Murtuza Ahmed</h1>
             <div className="font-display text-2xl md:text-3xl font-semibold text-forge-amber mt-4">
               <TypeAnimation
                 sequence={[
@@ -487,11 +490,11 @@ export default function Home() {
             <div className="forge-card forge-card-hover mx-auto max-w-4xl p-12 text-center">
               <ForgeEyebrow centered>Contact</ForgeEyebrow>
               <h2 className="forge-h2 mt-4">
-                Let's create something exceptional.
+                Let&apos;s create something exceptional.
               </h2>
               <p className="forge-lead forge-lead-center mt-5">
-                If you'd like a portfolio with clean structure, polished
-                motion, and fast performance, I'm ready to help.
+                If you&apos;d like a portfolio with clean structure, polished
+                motion, and fast performance, I&apos;m ready to help.
               </p>
               <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
                 <Link href="/contact" className="forge-btn-primary">

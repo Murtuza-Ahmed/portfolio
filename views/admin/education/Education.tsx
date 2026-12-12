@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -50,7 +50,8 @@ const emptyForm: EducationFormState = {
 
 export default function Education() {
   const [education, setEducation] = useState<EducationEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [completedRequest, setCompletedRequest] =
+    useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -60,13 +61,11 @@ export default function Education() {
   const [dialogError, setDialogError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchEducation();
-  }, [currentPage, searchTerm]);
+  const requestKey = `${currentPage}|${searchTerm}`;
+  const loading = completedRequest !== requestKey;
 
-  const fetchEducation = async () => {
+  const loadEducation = useCallback(async () => {
     try {
-      setLoading(true);
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: "10",
@@ -76,15 +75,38 @@ export default function Education() {
       const response = await axios.get(`/api/admin/education?${params}`);
       if (response.data.success) {
         const data: EducationResponse = response.data;
-        setEducation(data.data);
-        setTotalPages(data.pagination.totalPages);
+        return { items: data.data, totalPages: data.pagination.totalPages };
       }
     } catch (error) {
       console.error("Failed to fetch education:", error);
-    } finally {
-      setLoading(false);
     }
-  };
+    return null;
+  }, [currentPage, searchTerm]);
+
+  const applyEducation = useCallback(
+    (result: Awaited<ReturnType<typeof loadEducation>>) => {
+      if (result) {
+        setEducation(result.items);
+        setTotalPages(result.totalPages);
+      }
+      setCompletedRequest(requestKey);
+    },
+    [requestKey],
+  );
+
+  const fetchEducation = useCallback(async () => {
+    applyEducation(await loadEducation());
+  }, [loadEducation, applyEducation]);
+
+  useEffect(() => {
+    let ignore = false;
+    loadEducation().then((result) => {
+      if (!ignore) applyEducation(result);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [loadEducation, applyEducation]);
 
   const openAddDialog = () => {
     setEditingId(null);
@@ -135,9 +157,11 @@ export default function Education() {
       }
       setDialogOpen(false);
       fetchEducation();
-    } catch (error: any) {
+    } catch (error) {
       setDialogError(
-        error.response?.data?.message ||
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) ||
           "Failed to save education. Please try again."
       );
     } finally {

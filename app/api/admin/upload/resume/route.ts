@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
         status: HTTP_STATUS.CREATED,
       },
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error("Upload resume error:", error)
     return NextResponse.json(createErrorResponse("Failed to upload resume"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

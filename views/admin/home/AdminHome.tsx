@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -13,22 +13,32 @@ export default function AdminHome() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
+  const loadStats = useCallback(async () => {
     try {
       const response = await axios.get("/api/admin/dashboard");
       if (response.data.success) {
-        setStats(response.data.data);
+        return response.data.data;
       }
-    } catch (error: any) {
-      alert("Failed to fetch dashboard stats: " + (error.message || error));
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      alert(
+        "Failed to fetch dashboard stats: " +
+          ((error instanceof Error && error.message) || error)
+      );
     }
-  };
+    return null;
+  }, []);
+
+  useEffect(() => {
+    let ignore = false;
+    loadStats().then((data) => {
+      if (ignore) return;
+      if (data) setStats(data);
+      setLoading(false);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [loadStats]);
 
   const statCards = [
     {

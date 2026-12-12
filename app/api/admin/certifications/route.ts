@@ -5,6 +5,7 @@ import { certificationSchema, paginationSchema, filterSchema } from "@/lib/valid
 import {
   createSuccessResponse,
   createErrorResponse,
+  getErrorMessage,
   createPaginatedResponse,
   buildSortQuery,
   buildFilterQuery,
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
         status: HTTP_STATUS.OK,
       },
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get certifications error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve certifications"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -59,8 +60,8 @@ export async function POST(request: NextRequest) {
     let certificationData: Record<string, unknown>
     try {
       certificationData = (await certificationSchema.validate(body, { stripUnknown: true })) as Record<string, unknown>
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -71,7 +72,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(certification, "Certification created successfully"), {
       status: HTTP_STATUS.CREATED,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Create certification error:", error)
     return NextResponse.json(createErrorResponse("Failed to create certification"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

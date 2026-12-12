@@ -16,7 +16,7 @@ export default function UnauthorizedPage() {
         </CardHeader>
         <CardContent className="text-center space-y-4">
           <p className="text-muted-foreground">
-            You don't have permission to access the admin panel. Please contact
+            You don&apos;t have permission to access the admin panel. Please contact
             an administrator if you believe this is an error.
           </p>
           <div className="flex flex-col sm:flex-row gap-2">

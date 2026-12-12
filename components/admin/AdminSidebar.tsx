@@ -85,20 +85,19 @@ const navigation = [
   },
 ];
 
-interface AdminSidebarProps {
-  className?: string;
+interface SidebarContentProps {
+  pathname: string | null;
+  userName?: string;
+  onLogout: () => void;
 }
 
-export function AdminSidebar({ className }: AdminSidebarProps) {
-  const pathname = usePathname();
-  const { user, logout } = useAuth();
-
-  const SidebarContent = () => (
+function SidebarContent({ pathname, userName, onLogout }: SidebarContentProps) {
+  return (
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="p-6 border-b">
         <h2 className="text-lg font-semibold">Admin Panel</h2>
-        <p className="text-sm text-muted-foreground">Welcome, {user?.name}</p>
+        <p className="text-sm text-muted-foreground">Welcome, {userName}</p>
       </div>
 
       {/* Navigation */}
@@ -129,7 +128,7 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
         <Button
           variant="ghost"
           className="w-full justify-start gap-3 text-destructive hover:text-destructive hover:bg-destructive/10"
-          onClick={logout}
+          onClick={onLogout}
         >
           <LogOut className="h-4 w-4" />
           Sign Out
@@ -137,6 +136,15 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
       </div>
     </div>
   );
+}
+
+interface AdminSidebarProps {
+  className?: string;
+}
+
+export function AdminSidebar({ className }: AdminSidebarProps) {
+  const pathname = usePathname();
+  const { user, logout } = useAuth();
 
   return (
     <>
@@ -147,7 +155,11 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
           className,
         )}
       >
-        <SidebarContent />
+        <SidebarContent
+          pathname={pathname}
+          userName={user?.name}
+          onLogout={logout}
+        />
       </div>
 
       {/* Mobile Sidebar */}
@@ -162,7 +174,11 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
           </Button>
         </SheetTrigger>
         <SheetContent side="left" className="w-64 p-0">
-          <SidebarContent />
+          <SidebarContent
+            pathname={pathname}
+            userName={user?.name}
+            onLogout={logout}
+          />
         </SheetContent>
       </Sheet>
     </>

@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import Resume from "@/models/Resume"
 import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
@@ -22,7 +22,7 @@ function getDefaultResume() {
 }
 
 // GET /api/resume - Get resume (public)
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(resume, "Resume retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get resume error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve resume"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

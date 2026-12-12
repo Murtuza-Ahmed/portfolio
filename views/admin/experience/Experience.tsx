@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -52,7 +52,8 @@ const emptyForm: ExperienceFormState = {
 
 export default function Experience() {
   const [experiences, setExperiences] = useState<ExperienceEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [completedRequest, setCompletedRequest] =
+    useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -62,13 +63,11 @@ export default function Experience() {
   const [dialogError, setDialogError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchExperience();
-  }, [currentPage, searchTerm]);
+  const requestKey = `${currentPage}|${searchTerm}`;
+  const loading = completedRequest !== requestKey;
 
-  const fetchExperience = async () => {
+  const loadExperience = useCallback(async () => {
     try {
-      setLoading(true);
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: "10",
@@ -78,15 +77,38 @@ export default function Experience() {
       const response = await axios.get(`/api/admin/experience?${params}`);
       if (response.data.success) {
         const data: ExperienceResponse = response.data;
-        setExperiences(data.data);
-        setTotalPages(data.pagination.totalPages);
+        return { items: data.data, totalPages: data.pagination.totalPages };
       }
     } catch (error) {
       console.error("Failed to fetch experience:", error);
-    } finally {
-      setLoading(false);
     }
-  };
+    return null;
+  }, [currentPage, searchTerm]);
+
+  const applyExperience = useCallback(
+    (result: Awaited<ReturnType<typeof loadExperience>>) => {
+      if (result) {
+        setExperiences(result.items);
+        setTotalPages(result.totalPages);
+      }
+      setCompletedRequest(requestKey);
+    },
+    [requestKey],
+  );
+
+  const fetchExperience = useCallback(async () => {
+    applyExperience(await loadExperience());
+  }, [loadExperience, applyExperience]);
+
+  useEffect(() => {
+    let ignore = false;
+    loadExperience().then((result) => {
+      if (!ignore) applyExperience(result);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [loadExperience, applyExperience]);
 
   const openAddDialog = () => {
     setEditingId(null);
@@ -141,9 +163,11 @@ export default function Experience() {
       }
       setDialogOpen(false);
       fetchExperience();
-    } catch (error: any) {
+    } catch (error) {
       setDialogError(
-        error.response?.data?.message ||
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) ||
           "Failed to save experience. Please try again."
       );
     } finally {

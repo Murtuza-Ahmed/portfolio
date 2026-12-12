@@ -24,11 +24,11 @@ function getDefaultSettings() {
 }
 
 // GET /api/admin/settings - Get all settings
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
-    let settings = await Settings.findOne()
+    const settings = await Settings.findOne()
 
     // If no settings exist, return defaults
     if (!settings) {
@@ -95,7 +95,7 @@ export async function PUT(request: NextRequest) {
 }
 
 // DELETE /api/admin/settings - Reset settings to defaults
-export async function DELETE(request: NextRequest) {
+export async function DELETE() {
   try {
     await connectDB()
 

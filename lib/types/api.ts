@@ -32,13 +32,13 @@ export interface FilterParams {
 }
 
 // API endpoint response types
-export interface UsersResponse extends PaginatedResponse<User> { }
-export interface ProjectsResponse extends PaginatedResponse<Project> { }
-export interface ContactMessagesResponse extends PaginatedResponse<ContactMessage> { }
-export interface SkillsResponse extends PaginatedResponse<Skill> { }
-export interface ExperienceResponse extends PaginatedResponse<Experience> { }
-export interface EducationResponse extends PaginatedResponse<Education> { }
-export interface CertificationsResponse extends PaginatedResponse<Certification> { }
+export type UsersResponse = PaginatedResponse<User>
+export type ProjectsResponse = PaginatedResponse<Project>
+export type ContactMessagesResponse = PaginatedResponse<ContactMessage>
+export type SkillsResponse = PaginatedResponse<Skill>
+export type ExperienceResponse = PaginatedResponse<Experience>
+export type EducationResponse = PaginatedResponse<Education>
+export type CertificationsResponse = PaginatedResponse<Certification>
 
 export interface SettingsResponse {
   success: boolean

@@ -17,7 +17,7 @@ export function ProtectedRoute({
   requireAdmin = false,
   redirectTo = "/login",
 }: ProtectedRouteProps) {
-  const { user, loading, isAuthenticated, isAdmin } = useAuth();
+  const { loading, isAuthenticated, isAdmin } = useAuth();
   const router = useRouter();
 
   useEffect(() => {

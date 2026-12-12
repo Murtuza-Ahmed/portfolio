@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import User from "@/models/User"
 import Project from "@/models/Project"
@@ -13,7 +13,7 @@ import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/u
 import type { DashboardStats } from "@/lib/types/api"
 
 // GET /api/admin/dashboard - Get dashboard statistics
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(stats, "Dashboard statistics retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(createErrorResponse("Failed to retrieve dashboard statistics"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
     })

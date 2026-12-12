@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import Settings from "@/models/Settings"
 import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
@@ -6,11 +6,11 @@ import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/u
 export const dynamic = "force-dynamic"
 
 // GET /api/public/settings - Get public settings (no auth required)
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
-    let settings = await Settings.findOne()
+    const settings = await Settings.findOne()
 
     // If no settings exist, return defaults
     if (!settings) {

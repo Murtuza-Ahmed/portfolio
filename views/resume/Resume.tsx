@@ -445,9 +445,9 @@ export default function Resume() {
         <ForgeReveal delay={480}>
           <section className="text-center space-y-6 py-12">
             <ForgeEyebrow centered>Contact</ForgeEyebrow>
-            <h2 className="forge-h2">Let's Work Together</h2>
+            <h2 className="forge-h2">Let&apos;s Work Together</h2>
             <p className="forge-lead forge-lead-center mx-auto max-w-2xl">
-              I'm always open to discussing new opportunities and exciting
+              I&apos;m always open to discussing new opportunities and exciting
               projects. Feel free to reach out!
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

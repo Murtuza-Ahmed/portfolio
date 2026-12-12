@@ -16,11 +16,11 @@ function getDefaultHome() {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
-    let home = await Home.findOne()
+    const home = await Home.findOne()
 
     if (!home) {
       const defaults = getDefaultHome()
@@ -81,7 +81,7 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: NextRequest) {
+export async function DELETE() {
   try {
     await connectDB()
 

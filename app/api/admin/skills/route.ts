@@ -5,6 +5,7 @@ import { skillSchema, paginationSchema, filterSchema } from "@/lib/validations/s
 import {
   createSuccessResponse,
   createErrorResponse,
+  getErrorMessage,
   createPaginatedResponse,
   buildSortQuery,
   buildFilterQuery,
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
         status: HTTP_STATUS.OK,
       },
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get skills error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve skills"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -66,8 +67,8 @@ export async function POST(request: NextRequest) {
     let skillData: Record<string, unknown>
     try {
       skillData = (await skillSchema.validate(body, { stripUnknown: true })) as Record<string, unknown>
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(skill, "Skill created successfully"), {
       status: HTTP_STATUS.CREATED,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Create skill error:", error)
     return NextResponse.json(createErrorResponse("Failed to create skill"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

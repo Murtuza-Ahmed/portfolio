@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
         status: HTTP_STATUS.CREATED,
       },
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error("Upload image error:", error)
     return NextResponse.json(createErrorResponse("Failed to upload image"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

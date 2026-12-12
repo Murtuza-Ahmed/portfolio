@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import Project from "@/models/Project"
 import { projectSchema } from "@/lib/validations/schemas"
-import { createSuccessResponse, createErrorResponse, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
+import { createSuccessResponse, createErrorResponse, getErrorMessage, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
 
 // GET /api/admin/projects/[id] - Get project by ID
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     return NextResponse.json(createSuccessResponse(project, "Project retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get project error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve project"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -46,8 +46,8 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     let projectData: Record<string, unknown>
     try {
       projectData = (await projectSchema.validate(body, { stripUnknown: true })) as Record<string, unknown>
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -58,7 +58,7 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     }
 
     return NextResponse.json(createSuccessResponse(project, "Project updated successfully"), { status: HTTP_STATUS.OK })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Update project error:", error)
     return NextResponse.json(createErrorResponse("Failed to update project"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -82,7 +82,7 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
     }
 
     return NextResponse.json(createSuccessResponse(null, "Project deleted successfully"), { status: HTTP_STATUS.OK })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Delete project error:", error)
     return NextResponse.json(createErrorResponse("Failed to delete project"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

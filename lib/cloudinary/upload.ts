@@ -62,9 +62,14 @@ export async function deleteImage(publicId: string): Promise<void> {
 /**
  * Get image metadata from Cloudinary
  */
-export async function getImageMetadata(publicId: string): Promise<any> {
+export async function getImageMetadata(
+  publicId: string,
+): Promise<Record<string, unknown>> {
   try {
-    const result = await cloudinary.api.resource(publicId)
+    // The Cloudinary SDK types api.resource() as Promise<any>; the
+    // response is a plain JSON object, so narrow it to a record here
+    // rather than leaking any to callers.
+    const result: Record<string, unknown> = await cloudinary.api.resource(publicId)
     return result
   } catch (error) {
     console.error("Error getting image metadata:", error)

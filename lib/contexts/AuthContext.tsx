@@ -82,8 +82,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         success: false,
         message: response.data.message || "Login failed",
       };
-    } catch (error: any) {
-      const message = error.response?.data?.message || "Login failed";
+    } catch (error) {
+      const message =
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) || "Login failed";
       return {
         success: false,
         message,
@@ -112,8 +115,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         success: false,
         message: response.data.message || "Registration failed",
       };
-    } catch (error: any) {
-      const message = error.response?.data?.message || "Registration failed";
+    } catch (error) {
+      const message =
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) || "Registration failed";
       return {
         success: false,
         message,

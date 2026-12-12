@@ -46,7 +46,7 @@ export async function GET() {
       Education.countDocuments(),
       Experience.countDocuments(),
       Certification.countDocuments(),
-      Project.aggregate([
+      Project.aggregate<{ _id: string; count: number }>([
         {
           $group: {
             _id: "$status",
@@ -54,7 +54,7 @@ export async function GET() {
           },
         },
       ]),
-      ContactMessage.aggregate([
+      ContactMessage.aggregate<{ _id: string; count: number }>([
         {
           $group: {
             _id: "$status",
@@ -70,7 +70,7 @@ export async function GET() {
       completed: 0,
       archived: 0,
     }
-    projectsByStatus.forEach((item: any) => {
+    projectsByStatus.forEach((item) => {
       projectStatusCounts[item._id as keyof typeof projectStatusCounts] = item.count
     })
 
@@ -80,7 +80,7 @@ export async function GET() {
       read: 0,
       replied: 0,
     }
-    messagesByStatus.forEach((item: any) => {
+    messagesByStatus.forEach((item) => {
       messageStatusCounts[item._id as keyof typeof messageStatusCounts] = item.count
     })
 

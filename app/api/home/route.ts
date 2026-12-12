@@ -33,7 +33,7 @@ export async function GET() {
     return NextResponse.json(createSuccessResponse(home, "Home content retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get home error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve home content"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

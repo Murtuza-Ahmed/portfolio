@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import ContactMessage from "@/models/ContactMessage"
 import { contactSchema } from "@/lib/validations/schemas"
-import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
+import { createSuccessResponse, createErrorResponse, getErrorMessage, HTTP_STATUS } from "@/lib/utils/api"
 import { rateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/utils/rate-limit"
 import { sendContactNotification } from "@/lib/notifications/contact-email"
 
@@ -23,8 +23,8 @@ export async function POST(request: NextRequest) {
     let input: { name: string; email: string; subject: string; message: string }
     try {
       input = await contactSchema.validate(body, { stripUnknown: true })
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }

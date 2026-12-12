@@ -15,11 +15,15 @@ interface MongooseConnection {
   promise: Promise<typeof mongoose> | null
 }
 
-// Global variable to store the connection
-let cached: MongooseConnection = (global as any).mongoose
+// Global variable to store the connection (survives dev hot-reloads)
+declare global {
+  var mongoose: MongooseConnection | undefined
+}
 
-if (!cached) {
-  cached = (global as any).mongoose = { conn: null, promise: null }
+const cached: MongooseConnection = global.mongoose ?? { conn: null, promise: null }
+
+if (!global.mongoose) {
+  global.mongoose = cached
 }
 
 async function connectDB(): Promise<typeof mongoose> {

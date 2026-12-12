@@ -39,7 +39,7 @@ export async function GET() {
     return NextResponse.json(createSuccessResponse(resume, "Resume retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get resume error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve resume"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

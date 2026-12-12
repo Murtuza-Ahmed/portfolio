@@ -141,9 +141,11 @@ export default function Certifications() {
       }
       setDialogOpen(false);
       fetchCertifications();
-    } catch (error: any) {
+    } catch (error) {
       setDialogError(
-        error.response?.data?.message ||
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) ||
           "Failed to save certification. Please try again."
       );
     } finally {

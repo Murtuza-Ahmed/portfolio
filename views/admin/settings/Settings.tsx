@@ -72,8 +72,12 @@ export default function Settings() {
             },
           });
         }
-      } catch (err: any) {
-        setError(err.response?.data?.message || "Failed to load settings");
+      } catch (err) {
+        setError(
+          (axios.isAxiosError<{ message?: string }>(err)
+            ? err.response?.data?.message
+            : undefined) || "Failed to load settings"
+        );
       } finally {
         setLoading(false);
       }
@@ -82,7 +86,10 @@ export default function Settings() {
     fetchSettings();
   }, []);
 
-  const set = (key: keyof typeof defaultForm, value: any) => {
+  const set = <K extends keyof typeof defaultForm>(
+    key: K,
+    value: (typeof defaultForm)[K]
+  ) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -105,8 +112,12 @@ export default function Settings() {
       if (response.data.success) {
         setSuccess("Settings saved successfully");
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to save settings");
+    } catch (err) {
+      setError(
+        (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Failed to save settings"
+      );
     } finally {
       setSaving(false);
     }

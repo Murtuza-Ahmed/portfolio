@@ -63,8 +63,12 @@ export default function ResumeAdmin() {
             downloadUrl: data.downloadUrl || "",
           });
         }
-      } catch (err: any) {
-        setError(err.response?.data?.message || "Failed to load resume");
+      } catch (err) {
+        setError(
+          (axios.isAxiosError<{ message?: string }>(err)
+            ? err.response?.data?.message
+            : undefined) || "Failed to load resume"
+        );
       } finally {
         setLoading(false);
       }
@@ -108,9 +112,11 @@ export default function ResumeAdmin() {
       } else {
         setUploadError("Upload failed: no URL returned");
       }
-    } catch (err: any) {
+    } catch (err) {
       setUploadError(
-        err.response?.data?.message || "Failed to upload resume PDF"
+        (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Failed to upload resume PDF"
       );
     } finally {
       setUploading(false);
@@ -129,8 +135,12 @@ export default function ResumeAdmin() {
       if (response.data.success) {
         setSuccess("Resume saved successfully");
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to save resume");
+    } catch (err) {
+      setError(
+        (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Failed to save resume"
+      );
     } finally {
       setSaving(false);
     }

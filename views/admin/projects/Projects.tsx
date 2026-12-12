@@ -195,8 +195,12 @@ export default function Projects() {
       } else {
         fetchProjects();
       }
-    } catch (err: any) {
-      setFormError(err.response?.data?.message || "Failed to save project");
+    } catch (err) {
+      setFormError(
+        (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Failed to save project"
+      );
     } finally {
       setSaving(false);
     }

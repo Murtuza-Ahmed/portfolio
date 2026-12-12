@@ -166,9 +166,11 @@ export default function Skills() {
       }
       setDialogOpen(false);
       fetchSkills();
-    } catch (error: any) {
+    } catch (error) {
       setDialogError(
-        error.response?.data?.message ||
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) ||
           "Failed to save skill. Please try again."
       );
     } finally {

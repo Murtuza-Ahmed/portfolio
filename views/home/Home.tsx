@@ -81,9 +81,12 @@ function RotatingTechStack({ skills }: { skills: Skill[] }) {
   const [fading, setFading] = useState(false);
   const timeoutRef = useRef<number | null>(null);
 
-  useEffect(() => {
+  // Reset the rotation when the number of groups changes (e.g. skills load).
+  const [prevGroupCount, setPrevGroupCount] = useState(groups.length);
+  if (prevGroupCount !== groups.length) {
+    setPrevGroupCount(groups.length);
     setIndex(0);
-  }, [groups.length]);
+  }
 
   useEffect(() => {
     if (groups.length <= 1) return;

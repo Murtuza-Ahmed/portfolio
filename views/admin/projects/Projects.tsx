@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
@@ -57,7 +57,8 @@ const emptyProjectForm = {
 
 export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [completedRequest, setCompletedRequest] =
+    useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -67,13 +68,11 @@ export default function Projects() {
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchProjects();
-  }, [currentPage, searchTerm]);
+  const requestKey = `${currentPage}|${searchTerm}`;
+  const loading = completedRequest !== requestKey;
 
-  const fetchProjects = async () => {
+  const loadProjects = useCallback(async () => {
     try {
-      setLoading(true);
       const params = new URLSearchParams({
         page: currentPage.toString(),
         limit: "10",
@@ -83,15 +82,38 @@ export default function Projects() {
       const response = await axios.get(`/api/admin/projects?${params}`);
       if (response.data.success) {
         const data: ProjectsResponse = response.data;
-        setProjects(data.data);
-        setTotalPages(data.pagination.totalPages);
+        return { items: data.data, totalPages: data.pagination.totalPages };
       }
     } catch (error) {
       console.error("Failed to fetch projects:", error);
-    } finally {
-      setLoading(false);
     }
-  };
+    return null;
+  }, [currentPage, searchTerm]);
+
+  const applyProjects = useCallback(
+    (result: Awaited<ReturnType<typeof loadProjects>>) => {
+      if (result) {
+        setProjects(result.items);
+        setTotalPages(result.totalPages);
+      }
+      setCompletedRequest(requestKey);
+    },
+    [requestKey],
+  );
+
+  const fetchProjects = useCallback(async () => {
+    applyProjects(await loadProjects());
+  }, [loadProjects, applyProjects]);
+
+  useEffect(() => {
+    let ignore = false;
+    loadProjects().then((result) => {
+      if (!ignore) applyProjects(result);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [loadProjects, applyProjects]);
 
   const handleDeleteProject = async (projectId: string) => {
     if (!confirm("Are you sure you want to delete this project?")) return;

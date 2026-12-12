@@ -44,8 +44,12 @@ export default function About() {
             values: (data.values || []).join(", "),
           });
         }
-      } catch (err: any) {
-        setError(err.response?.data?.message || "Failed to load about content");
+      } catch (err) {
+        setError(
+          (axios.isAxiosError<{ message?: string }>(err)
+            ? err.response?.data?.message
+            : undefined) || "Failed to load about content"
+        );
       } finally {
         setLoading(false);
       }
@@ -78,8 +82,12 @@ export default function About() {
       if (response.data.success) {
         setSuccess("About content saved successfully");
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to save about content");
+    } catch (err) {
+      setError(
+        (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Failed to save about content"
+      );
     } finally {
       setSaving(false);
     }

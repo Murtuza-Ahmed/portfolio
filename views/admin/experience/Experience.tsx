@@ -163,9 +163,11 @@ export default function Experience() {
       }
       setDialogOpen(false);
       fetchExperience();
-    } catch (error: any) {
+    } catch (error) {
       setDialogError(
-        error.response?.data?.message ||
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) ||
           "Failed to save experience. Please try again."
       );
     } finally {

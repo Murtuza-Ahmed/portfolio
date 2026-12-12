@@ -157,9 +157,11 @@ export default function Education() {
       }
       setDialogOpen(false);
       fetchEducation();
-    } catch (error: any) {
+    } catch (error) {
       setDialogError(
-        error.response?.data?.message ||
+        (axios.isAxiosError<{ message?: string }>(error)
+          ? error.response?.data?.message
+          : undefined) ||
           "Failed to save education. Please try again."
       );
     } finally {

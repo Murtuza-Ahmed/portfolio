@@ -43,9 +43,11 @@ export function ImageUpload({ id, label, value, onChange }: ImageUploadProps) {
       } else {
         setError(response.data?.message || "Upload failed");
       }
-    } catch (err: any) {
+    } catch (err) {
       setError(
-        err.response?.data?.message || "Upload failed. Please try again."
+        (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Upload failed. Please try again."
       );
     } finally {
       setUploading(false);

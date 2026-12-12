@@ -51,9 +51,11 @@ export default function HomeContent() {
             featuredProjectsCount: data.featuredProjectsCount ?? 6,
           });
         }
-      } catch (err: any) {
+      } catch (err) {
         setError(
-          err.response?.data?.message || "Failed to load home content"
+          (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Failed to load home content"
         );
       } finally {
         setLoading(false);
@@ -79,8 +81,12 @@ export default function HomeContent() {
       if (response.data.success) {
         setSuccess("Home content saved successfully");
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to save home content");
+    } catch (err) {
+      setError(
+        (axios.isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message
+          : undefined) || "Failed to save home content"
+      );
     } finally {
       setSaving(false);
     }

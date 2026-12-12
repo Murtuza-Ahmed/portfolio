@@ -19,8 +19,11 @@ export default function AdminHome() {
       if (response.data.success) {
         return response.data.data;
       }
-    } catch (error: any) {
-      alert("Failed to fetch dashboard stats: " + (error.message || error));
+    } catch (error) {
+      alert(
+        "Failed to fetch dashboard stats: " +
+          ((error instanceof Error && error.message) || error)
+      );
     }
     return null;
   }, []);

@@ -12,6 +12,7 @@ import {
   Target,
   Heart,
   Loader2,
+  type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
 import type { About as AboutType, Skill } from "@/lib/types";
@@ -20,14 +21,14 @@ function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
 
-const interestIcons: Record<string, any> = {
+const interestIcons: Record<string, LucideIcon> = {
   Coffee: Coffee,
   Photography: Camera,
   Music: Music,
   Reading: BookOpen,
 };
 
-const valueIcons: Record<string, any> = {
+const valueIcons: Record<string, LucideIcon> = {
   "Quality First": Target,
   Collaboration: Users,
   "Continuous Learning": Award,

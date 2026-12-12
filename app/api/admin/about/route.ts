@@ -13,11 +13,11 @@ function getDefaultAbout() {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
-    let about = await About.findOne()
+    const about = await About.findOne()
 
     if (!about) {
       const defaults = getDefaultAbout()
@@ -78,7 +78,7 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: NextRequest) {
+export async function DELETE() {
   try {
     await connectDB()
 

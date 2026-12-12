@@ -48,7 +48,7 @@ export function LoginForm({
       } else {
         setError(result.message)
       }
-    } catch (error: any) {
+    } catch {
       setError("An unexpected error occurred")
     }
   }

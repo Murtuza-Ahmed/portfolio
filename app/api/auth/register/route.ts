@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
       ),
       { status: HTTP_STATUS.CREATED },
     )
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(createErrorResponse("Internal server error"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
     })

@@ -206,7 +206,7 @@ export default function Contact() {
       } else {
         throw new Error("Failed to send message");
       }
-    } catch (error) {
+    } catch {
       toast({
         title: "Error",
         description:
@@ -228,8 +228,8 @@ export default function Contact() {
             <ForgeEyebrow centered>Contact</ForgeEyebrow>
             <h1 className="forge-h1 mt-4">Get In Touch</h1>
             <p className="forge-lead forge-lead-center mt-6">
-              I'm always excited to discuss new projects, creative ideas, or
-              opportunities to be part of your vision. Let's create something
+              I&apos;m always excited to discuss new projects, creative ideas, or
+              opportunities to be part of your vision. Let&apos;s create something
               amazing together!
             </p>
           </ForgeReveal>
@@ -422,9 +422,9 @@ export default function Contact() {
 
             <ForgeReveal delay={400}>
               <div className="forge-card p-8">
-                <h3 className="forge-h3 mb-6">Let's Collaborate</h3>
+                <h3 className="forge-h3 mb-6">Let&apos;s Collaborate</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  I'm always interested in new opportunities, whether it's a
+                  I&apos;m always interested in new opportunities, whether it&apos;s a
                   full-time position, freelance project, or just a chat about
                   technology and development.
                 </p>
@@ -464,7 +464,7 @@ export default function Contact() {
           <ForgeReveal delay={0}>
             <div className="forge-card forge-card-hover p-6">
               <h3 className="font-display text-lg font-bold">
-                What's your typical response time?
+                What&apos;s your typical response time?
               </h3>
               <p className="text-muted-foreground mt-3">
                 I aim to respond to all inquiries within 24 hours, usually much
@@ -480,7 +480,7 @@ export default function Contact() {
                 Do you work with international clients?
               </h3>
               <p className="text-muted-foreground mt-3">
-                I've worked with clients from around the world and am
+                I&apos;ve worked with clients from around the world and am
                 comfortable with different time zones and communication styles.
               </p>
             </div>
@@ -489,12 +489,12 @@ export default function Contact() {
           <ForgeReveal delay={200}>
             <div className="forge-card forge-card-hover p-6">
               <h3 className="font-display text-lg font-bold">
-                What's your preferred project size?
+                What&apos;s your preferred project size?
               </h3>
               <p className="text-muted-foreground mt-3">
                 I enjoy both small focused projects and large-scale
-                applications. Whether it's a landing page or a complex web
-                application, I'm interested!
+                applications. Whether it&apos;s a landing page or a complex web
+                application, I&apos;m interested!
               </p>
             </div>
           </ForgeReveal>
@@ -505,7 +505,7 @@ export default function Contact() {
                 Do you provide ongoing maintenance?
               </h3>
               <p className="text-muted-foreground mt-3">
-                Yes, I offer maintenance and support packages for projects I've
+                Yes, I offer maintenance and support packages for projects I&apos;ve
                 built. I believe in long-term partnerships with my clients.
               </p>
             </div>

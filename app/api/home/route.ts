@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import Home from "@/models/Home"
 import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
@@ -17,11 +17,11 @@ function getDefaultHome() {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
-    let home = await Home.findOne()
+    const home = await Home.findOne()
 
     if (!home) {
       const defaults = getDefaultHome()

@@ -21,11 +21,11 @@ function getDefaultResume() {
 }
 
 // GET /api/admin/resume - Get resume
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     await connectDB()
 
-    let resume = await Resume.findOne()
+    const resume = await Resume.findOne()
 
     // If no resume exists, return defaults
     if (!resume) {
@@ -91,7 +91,7 @@ export async function PUT(request: NextRequest) {
 }
 
 // DELETE /api/admin/resume - Reset resume to defaults
-export async function DELETE(request: NextRequest) {
+export async function DELETE() {
   try {
     await connectDB()
 

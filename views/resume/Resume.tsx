@@ -38,7 +38,7 @@ function TimelineItem({
     <div className="relative flex gap-6 pb-8">
       <div className="flex flex-col items-center">
         <div className="h-3.5 w-3.5 rounded-full bg-forge-amber shadow-[0_0_16px_2px_rgba(255,178,56,0.6)] ring-4 ring-forge-amber/15" />
-        {!isLast && <div className="w-px flex-1 bg-white/10 mt-2" />}
+        {!isLast && <div className="w-px flex-1 bg-black/10 dark:bg-white/10 mt-2" />}
       </div>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
@@ -415,7 +415,7 @@ export default function Resume() {
                 {certifications.map((cert) => (
                   <div
                     key={cert._id}
-                    className="rounded-2xl border border-forge-line bg-white/[0.02] p-5 space-y-2"
+                    className="rounded-2xl border border-forge-line bg-black/[0.02] dark:bg-white/[0.02] p-5 space-y-2"
                   >
                     <h4 className="font-semibold text-foreground">{cert.name}</h4>
                     <p className="text-sm text-muted-foreground">{cert.issuer}</p>

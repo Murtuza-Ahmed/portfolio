@@ -150,7 +150,7 @@ function RotatingTechStack({ skills }: { skills: Skill[] }) {
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   i === index
                     ? "w-6 bg-forge-amber"
-                    : "w-1.5 bg-white/20 hover:bg-white/40"
+                    : "w-1.5 bg-black/20 hover:bg-black/40 dark:bg-white/20 dark:hover:bg-white/40"
                 }`}
               />
             ))}

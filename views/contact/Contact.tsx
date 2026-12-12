@@ -358,7 +358,7 @@ export default function Contact() {
                   {contactInfo.map((info) => {
                     const Icon = info.icon;
                     const row = (
-                      <div className="flex items-center gap-4 rounded-2xl p-4 transition-colors hover:bg-white/[0.03]">
+                      <div className="flex items-center gap-4 rounded-2xl p-4 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.03]">
                         <div className="forge-icon-badge-sm">
                           <Icon className="h-5 w-5" />
                         </div>

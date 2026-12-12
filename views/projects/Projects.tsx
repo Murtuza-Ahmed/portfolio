@@ -165,14 +165,14 @@ function ProjectCard({
 
 function ProjectSkeleton() {
   return (
-    <div className="relative aspect-[16/13] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] sm:aspect-[4/5]">
-      <Skeleton className="absolute inset-0 h-full w-full rounded-none bg-white/5" />
+    <div className="relative aspect-[16/13] overflow-hidden rounded-2xl border border-forge-line bg-black/[0.02] dark:bg-white/[0.02] sm:aspect-[4/5]">
+      <Skeleton className="absolute inset-0 h-full w-full rounded-none bg-black/5 dark:bg-white/5" />
       <div className="absolute inset-x-0 bottom-0 space-y-3 p-5">
-        <Skeleton className="h-5 w-2/3 bg-white/10" />
+        <Skeleton className="h-5 w-2/3 bg-black/10 dark:bg-white/10" />
         <div className="flex gap-2">
-          <Skeleton className="h-6 w-16 rounded-full bg-white/10" />
-          <Skeleton className="h-6 w-16 rounded-full bg-white/10" />
-          <Skeleton className="h-6 w-16 rounded-full bg-white/10" />
+          <Skeleton className="h-6 w-16 rounded-full bg-black/10 dark:bg-white/10" />
+          <Skeleton className="h-6 w-16 rounded-full bg-black/10 dark:bg-white/10" />
+          <Skeleton className="h-6 w-16 rounded-full bg-black/10 dark:bg-white/10" />
         </div>
       </div>
     </div>

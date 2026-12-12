@@ -3,57 +3,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Single theme: Midnight Forge dark. No light mode. */
 :root {
-  --background: #fffdf8;
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #9a6503;
-  --primary-foreground: #fffdf8;
-  --secondary: #f5efe3;
-  --secondary-foreground: #4a4438;
-  --muted: #faf6ee;
-  --muted-foreground: #6f675a;
-  --accent: #f5efe3;
-  --accent-foreground: #8a5c09;
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: #ce830b;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  /* Forge tokens — light values (warm paper, amber brand kept) */
-  --forge-ink: #fffdf8;
-  --forge-coal: #faf6ee;
-  --forge-brown-1: #f5efe3;
-  --forge-brown-2: #efe6d4;
-  --forge-brown-3: #e3d3ae;
-  --forge-amber: #a06a04;
-  --forge-bronze: #ce830b;
-  --forge-bronze-deep: #8a5c09;
-  --forge-body: #4a4438;
-  --forge-mute: #6f675a;
-  --forge-line: rgb(20 14 4 / 0.1);
-  --forge-surface: rgb(255 255 255 / 0.6);
-  --forge-surface-card: rgb(255 255 255 / 0.7);
-}
-
-.dark {
   --background: #050505;
   --foreground: #ffffff;
   --card: #0b0a07;
@@ -86,7 +37,7 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
-  /* Forge tokens — dark values (original midnight-forge palette) */
+  /* Forge tokens — midnight-forge palette (single theme) */
   --forge-ink: #050505;
   --forge-coal: #0b0a07;
   --forge-brown-1: #100d08;
@@ -317,13 +268,6 @@ body[data-scroll-locked] {
   }
 
   body {
-    background-image:
-      radial-gradient(60rem 30rem at 50% -8rem, rgb(255 178 56 / 0.1), transparent 60%),
-      radial-gradient(40rem 24rem at 85% 12rem, rgb(206 131 11 / 0.06), transparent 60%);
-    background-attachment: fixed;
-  }
-
-  .dark body {
     background-color: #050505;
     background-image:
       radial-gradient(60rem 30rem at 50% -8rem, rgb(255 178 56 / 0.07), transparent 60%),

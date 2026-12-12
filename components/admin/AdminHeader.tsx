@@ -11,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { LogOut, Settings, User } from "lucide-react"
 
 interface AdminHeaderProps {
@@ -31,8 +30,6 @@ export function AdminHeader({ title, description }: AdminHeaderProps) {
         </div>
 
         <div className="flex items-center gap-4">
-          <ThemeToggle />
-
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full">

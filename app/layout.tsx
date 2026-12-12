@@ -4,7 +4,6 @@ import { Space_Grotesk, Hanken_Grotesk, JetBrains_Mono } from "next/font/google"
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
 import { MicrosoftClarity } from "@/components/microsoft-clarity";
 
 
@@ -121,22 +120,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${hankenGrotesk.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
+      className={`dark ${hankenGrotesk.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-full bg-background dark:text-white font-sans antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <main className="flex-1">{children}</main>
-        </ThemeProvider>
+        <main className="flex-1">{children}</main>
         <SpeedInsights />
         <Analytics />
         <MicrosoftClarity />

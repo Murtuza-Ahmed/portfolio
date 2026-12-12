@@ -15,7 +15,7 @@ export async function POST() {
     })
 
     return NextResponse.json(createSuccessResponse(null, "Logout successful"), { status: HTTP_STATUS.OK })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Logout error:", error)
     return NextResponse.json(
       createSuccessResponse(null, "Logout completed"), // Always succeed for logout

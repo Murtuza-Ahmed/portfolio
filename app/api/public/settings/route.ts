@@ -36,7 +36,7 @@ export async function GET() {
     return NextResponse.json(createSuccessResponse(settings, "Settings retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get public settings error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve settings"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

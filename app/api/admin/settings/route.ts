@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import Settings from "@/models/Settings"
 import { settingsSchema } from "@/lib/validations/schemas"
-import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
+import { createSuccessResponse, createErrorResponse, getErrorMessage, HTTP_STATUS } from "@/lib/utils/api"
 
 // Get default settings
 function getDefaultSettings() {
@@ -41,7 +41,7 @@ export async function GET() {
     return NextResponse.json(createSuccessResponse(settings, "Settings retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get settings error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve settings"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -60,8 +60,8 @@ export async function PUT(request: NextRequest) {
     let settingsData: Record<string, unknown>
     try {
       settingsData = (await settingsSchema.validate(body, { stripUnknown: true })) as Record<string, unknown>
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -86,7 +86,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(settings, "Settings updated successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Update settings error:", error)
     return NextResponse.json(createErrorResponse("Failed to update settings"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -108,7 +108,7 @@ export async function DELETE() {
     return NextResponse.json(createSuccessResponse(newSettings, "Settings reset to defaults"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Delete settings error:", error)
     return NextResponse.json(createErrorResponse("Failed to reset settings"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

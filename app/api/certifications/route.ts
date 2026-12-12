@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
         status: HTTP_STATUS.OK,
       },
     )
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get certifications error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve certifications"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

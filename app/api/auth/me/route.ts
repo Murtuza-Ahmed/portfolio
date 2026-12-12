@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json(createSuccessResponse(user, "User retrieved successfully"), { status: HTTP_STATUS.OK })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get user error:", error)
     return NextResponse.json(createErrorResponse("Internal server error"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

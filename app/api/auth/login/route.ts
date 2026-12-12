@@ -5,7 +5,7 @@ import User from "@/models/User"
 import { comparePassword } from "@/lib/auth/password"
 import { generateToken } from "@/lib/auth/jwt"
 import { loginSchema } from "@/lib/validations/schemas"
-import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
+import { createSuccessResponse, createErrorResponse, getErrorMessage, HTTP_STATUS } from "@/lib/utils/api"
 import { rateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/utils/rate-limit"
 
 const COOKIE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60 // 7 days
@@ -26,8 +26,8 @@ export async function POST(request: NextRequest) {
     let credentials: { email: string; password: string }
     try {
       credentials = await loginSchema.validate(body, { stripUnknown: true })
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }

@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import Resume from "@/models/Resume"
 import { resumeSchema } from "@/lib/validations/schemas"
-import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
+import { createSuccessResponse, createErrorResponse, getErrorMessage, HTTP_STATUS } from "@/lib/utils/api"
 
 // Get default resume
 function getDefaultResume() {
@@ -38,7 +38,7 @@ export async function GET() {
     return NextResponse.json(createSuccessResponse(resume, "Resume retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get resume error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve resume"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -56,8 +56,8 @@ export async function PUT(request: NextRequest) {
     // Validate request body
     try {
       await resumeSchema.validate(body, { stripUnknown: true })
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -82,7 +82,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json(createSuccessResponse(resume, "Resume updated successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Update resume error:", error)
     return NextResponse.json(createErrorResponse("Failed to update resume"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -104,7 +104,7 @@ export async function DELETE() {
     return NextResponse.json(createSuccessResponse(newResume, "Resume reset to defaults"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Delete resume error:", error)
     return NextResponse.json(createErrorResponse("Failed to reset resume"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

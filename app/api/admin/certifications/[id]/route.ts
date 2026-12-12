@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import Certification from "@/models/Certification"
 import { certificationSchema } from "@/lib/validations/schemas"
-import { createSuccessResponse, createErrorResponse, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
+import { createSuccessResponse, createErrorResponse, getErrorMessage, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     return NextResponse.json(createSuccessResponse(certification, "Certification retrieved successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Get certification error:", error)
     return NextResponse.json(createErrorResponse("Failed to retrieve certification"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -44,8 +44,8 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     let certificationData: Record<string, unknown>
     try {
       certificationData = (await certificationSchema.validate(body, { stripUnknown: true })) as Record<string, unknown>
-    } catch (validationError: any) {
-      return NextResponse.json(createErrorResponse("Validation failed", validationError.message), {
+    } catch (validationError) {
+      return NextResponse.json(createErrorResponse("Validation failed", getErrorMessage(validationError)), {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
@@ -61,7 +61,7 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
     return NextResponse.json(createSuccessResponse(certification, "Certification updated successfully"), {
       status: HTTP_STATUS.OK,
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Update certification error:", error)
     return NextResponse.json(createErrorResponse("Failed to update certification"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -84,7 +84,7 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
     }
 
     return NextResponse.json(createSuccessResponse(null, "Certification deleted successfully"), { status: HTTP_STATUS.OK })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Delete certification error:", error)
     return NextResponse.json(createErrorResponse("Failed to delete certification"), {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

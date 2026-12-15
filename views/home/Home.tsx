@@ -119,13 +119,13 @@ function RotatingTechStack({ skills }: { skills: Skill[] }) {
 
   return (
     <div className="mt-12">
-      <ForgeEyebrow centered>Tech Stack</ForgeEyebrow>
-      <div className="mt-6 flex min-h-[148px] flex-col items-center">
+      <ForgeEyebrow>Tech Stack</ForgeEyebrow>
+      <div className="mt-6 flex min-h-[148px] flex-col items-start">
         <p className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.25em] text-forge-amber">
           {group.label}
         </p>
         <div
-          className={`mt-4 flex flex-wrap justify-center gap-3 transition-all duration-300 ${
+          className={`mt-4 flex flex-wrap justify-start gap-3 transition-all duration-300 ${
             fading ? "translate-y-2 opacity-0" : "translate-y-0 opacity-100"
           }`}
         >
@@ -210,7 +210,7 @@ export default function Home() {
       {/* Hero Section */}
       <section id="top" className="relative overflow-hidden">
         <div className="forge-hero-glow" />
-        <div className="forge-section text-center">
+        <div className="forge-section">
           <ForgeReveal>
             <span className="forge-pill-badge">
               <span className="forge-pulse-dot" />
@@ -219,8 +219,21 @@ export default function Home() {
           </ForgeReveal>
 
           <ForgeReveal delay={100}>
-            <h1 className="forge-h1 mt-8">Hi, I&apos;m Murtuza Ahmed</h1>
-            <div className="font-display text-2xl md:text-3xl font-semibold text-forge-amber mt-4">
+            <p className="mt-10 font-mono text-xs font-semibold uppercase tracking-[0.28em] text-forge-mute">
+              Hi, I&apos;m
+            </p>
+            <h1 className="forge-hero-name mt-3" aria-label="Murtuza Ahmed">
+              <span className="block" aria-hidden="true">
+                Murtuza
+              </span>
+              <span className="forge-hero-name-outline block" aria-hidden="true">
+                Ahmed
+                <span className="text-forge-amber [-webkit-text-stroke:0px]">
+                  .
+                </span>
+              </span>
+            </h1>
+            <div className="mt-6 font-display text-2xl font-semibold text-forge-amber md:text-4xl">
               <TypeAnimation
                 sequence={[
                   "MERN Stack Developer",
@@ -235,10 +248,10 @@ export default function Home() {
                 wrapper="span"
                 speed={50}
                 repeat={Infinity}
-                className="font-display text-2xl md:text-3xl font-semibold text-forge-amber"
+                className="font-display text-2xl font-semibold text-forge-amber md:text-4xl"
               />
             </div>
-            <p className="forge-lead forge-lead-center mt-6">
+            <p className="forge-lead mt-6 max-w-2xl">
               I craft modern, scalable web applications using React, Next.js,
               Node.js, NestJS, PostgreSQL, MongoDB, and Docker. Passionate
               about creating seamless user experiences and production-ready
@@ -252,7 +265,7 @@ export default function Home() {
           </ForgeReveal>
 
           <ForgeReveal delay={200}>
-            <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+            <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
               <Link
                 href={home?.ctaButtonLink || "/contact"}
                 className="forge-btn-primary group"

@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Briefcase, Loader2, Star } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { TypeAnimation } from "react-type-animation";
 import type { Home as HomeType, Skill, Experience, Project } from "@/lib/types";
 import {
@@ -11,6 +10,7 @@ import {
   ForgeEyebrow,
   ForgeSectionHeader,
 } from "@/components/forge";
+import { WorkList } from "@/components/work-list";
 
 // API projects carry `technologies` / `liveUrl` / `githubUrl`; the legacy
 // `badges` / `live` / `github` fields are kept as fallbacks.
@@ -32,10 +32,6 @@ function safeYear(value: unknown): string {
   if (!value) return "";
   const d = new Date(value as string);
   return Number.isNaN(d.getTime()) ? "" : String(d.getFullYear());
-}
-
-function asArray<T>(value: unknown): T[] {
-  return Array.isArray(value) ? (value as T[]) : [];
 }
 
 /** Rotation order for the hero tech-stack groups. */
@@ -327,93 +323,23 @@ export default function Home() {
               Projects added from the admin panel will appear here.
             </div>
           ) : (
-            <div className="grid gap-6 lg:grid-cols-3">
-              {projects.map((project, index) => {
-                const badges =
-                  project.technologies && project.technologies.length > 0
-                    ? project.technologies
-                    : (project.badges ?? []);
-                const liveUrl = project.liveUrl || project.live;
-                const githubUrl = project.githubUrl || project.github;
-                return (
-                  <ForgeReveal key={project._id} delay={(index % 3) * 100}>
-                    <article className="forge-card forge-card-hover group flex h-full flex-col overflow-hidden">
-                      <div className="relative overflow-hidden">
-                        {project.image ? (
-                          <Image
-                            src={project.image}
-                            alt={project.title || "Project image"}
-                            width={600}
-                            height={400}
-                            className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-52 w-full items-center justify-center bg-forge-brown-1">
-                            <Briefcase className="h-12 w-12 text-muted-foreground" />
-                          </div>
-                        )}
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                        {project.featured && (
-                          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-forge-amber px-3 py-1 text-xs font-bold text-[#140e04] shadow-[0_4px_16px_rgba(255,178,56,0.5)]">
-                            <Star className="h-3 w-3" />
-                            Featured
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-1 flex-col p-6">
-                        <h3 className="forge-h3 transition-colors group-hover:text-forge-amber">
-                          {project.title || "Untitled project"}
-                        </h3>
-                        <p className="mt-2 line-clamp-2 text-sm leading-7 text-muted-foreground">
-                          {project.description || "No description provided."}
-                        </p>
-                        {badges.length > 0 && (
-                          <div className="mt-4 flex flex-wrap gap-2">
-                            {asArray<string>(badges)
-                              .slice(0, 4)
-                              .map((badge) => (
-                                <span
-                                  key={badge}
-                                  className="forge-chip text-xs"
-                                >
-                                  {badge}
-                                </span>
-                              ))}
-                            {badges.length > 4 && (
-                              <span className="forge-chip text-xs">
-                                +{badges.length - 4}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                        <div className="mt-auto flex flex-wrap gap-3 pt-6">
-                          {liveUrl && (
-                            <Link
-                              href={liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="forge-btn-ghost px-5 py-2.5 text-sm"
-                            >
-                              Live Demo
-                            </Link>
-                          )}
-                          {githubUrl && (
-                            <Link
-                              href={githubUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="forge-btn-ghost px-5 py-2.5 text-sm"
-                            >
-                              GitHub
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  </ForgeReveal>
-                );
-              })}
-            </div>
+            <ForgeReveal>
+              <WorkList
+                projects={projects.map((project) => ({
+                  _id: project._id,
+                  title: project.title,
+                  description: project.description,
+                  image: project.image,
+                  technologies:
+                    project.technologies && project.technologies.length > 0
+                      ? project.technologies
+                      : (project.badges ?? []),
+                  liveUrl: project.liveUrl || project.live,
+                  githubUrl: project.githubUrl || project.github,
+                  featured: project.featured,
+                }))}
+              />
+            </ForgeReveal>
           )}
           {projects.length > 0 && (
             <ForgeReveal delay={150}>

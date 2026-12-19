@@ -31,7 +31,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 const baseUrl = new URL(
   process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://portfolio-murtuza-ahmed.vercel.app",
+    "https://www.murtuza-ahmed.app",
 );
 
 export const metadata: Metadata = {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 const baseUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://portfolio-murtuza-ahmed.vercel.app";
+  "https://www.murtuza-ahmed.app";
 
 const pages = ["", "about", "projects", "resume", "contact"];
 

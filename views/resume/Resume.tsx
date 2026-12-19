@@ -182,7 +182,7 @@ export default function Resume() {
               <div className="flex items-center gap-3">
                 <Globe className="h-5 w-5 text-forge-amber" />
                 <span className="text-muted-foreground">
-                  {resume?.website || "portfolio-murtuza-ahmed.vercel.app/"}
+                  {resume?.website || "www.murtuza-ahmed.app/"}
                 </span>
               </div>
               <div className="flex items-center gap-3">

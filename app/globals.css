@@ -738,3 +738,23 @@ select.forge-field option {
     scroll-behavior: auto;
   }
 }
+
+/* ---- Resume print: dark theme must not print as a black page ---- */
+@media print {
+  .resume-no-print {
+    display: none !important;
+  }
+  .resume-print,
+  .resume-print * {
+    background: #ffffff !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .resume-print a {
+    text-decoration: none !important;
+  }
+  .resume-print section {
+    padding-block: 1.25rem !important;
+  }
+}

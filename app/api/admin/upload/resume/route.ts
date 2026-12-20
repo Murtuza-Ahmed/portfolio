@@ -1,12 +1,15 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { uploadImage } from "@/lib/cloudinary/upload"
 import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 const ALLOWED_TYPES = ["application/pdf"]
 
 // POST /api/admin/upload/resume - Upload resume PDF to Cloudinary
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     const formData = await request.formData()
     const file = formData.get("file") as File | null

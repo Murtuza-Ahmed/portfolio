@@ -12,11 +12,14 @@ import {
   HTTP_STATUS,
 } from "@/lib/utils/api"
 import type { FilterParams } from "@/lib/types/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 const PROJECT_SORT_FIELDS = ["createdAt", "updatedAt", "title", "status", "featured"]
 
 // GET /api/admin/projects - Get all projects with pagination and filtering
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     await connectDB()
 
@@ -67,6 +70,8 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/projects - Create new project
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     await connectDB()
 

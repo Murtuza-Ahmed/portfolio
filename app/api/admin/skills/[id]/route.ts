@@ -3,8 +3,11 @@ import connectDB from "@/lib/database/connection"
 import Skill from "@/models/Skill"
 import { skillSchema } from "@/lib/validations/schemas"
 import { createSuccessResponse, createErrorResponse, getErrorMessage, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()
@@ -30,6 +33,8 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
 }
 
 export async function PUT(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()
@@ -65,6 +70,8 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
 }
 
 export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()

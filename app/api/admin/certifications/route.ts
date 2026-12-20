@@ -11,10 +11,13 @@ import {
   buildFilterQuery,
   HTTP_STATUS,
 } from "@/lib/utils/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 const CERTIFICATION_SORT_FIELDS = ["createdAt", "date", "name", "issuer"]
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     await connectDB()
 
@@ -50,6 +53,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     await connectDB()
 

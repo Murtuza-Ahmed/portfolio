@@ -13,11 +13,14 @@ import {
   HTTP_STATUS,
 } from "@/lib/utils/api"
 import type { FilterParams } from "@/lib/types/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 const MESSAGE_SORT_FIELDS = ["createdAt", "updatedAt", "status", "name", "email"]
 
 // GET /api/admin/messages - Get all contact messages with pagination and filtering
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     await connectDB()
 

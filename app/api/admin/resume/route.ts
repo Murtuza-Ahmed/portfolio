@@ -3,6 +3,7 @@ import connectDB from "@/lib/database/connection"
 import Resume from "@/models/Resume"
 import { resumeSchema } from "@/lib/validations/schemas"
 import { createSuccessResponse, createErrorResponse, getErrorMessage, HTTP_STATUS } from "@/lib/utils/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 // Get default resume
 function getDefaultResume() {
@@ -22,6 +23,8 @@ function getDefaultResume() {
 
 // GET /api/admin/resume - Get resume
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
   try {
     await connectDB()
 
@@ -48,6 +51,8 @@ export async function GET() {
 
 // PUT /api/admin/resume - Update resume (upsert)
 export async function PUT(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     await connectDB()
 
@@ -92,6 +97,8 @@ export async function PUT(request: NextRequest) {
 
 // DELETE /api/admin/resume - Reset resume to defaults
 export async function DELETE() {
+  const denied = await requireAdmin()
+  if (denied) return denied
   try {
     await connectDB()
 

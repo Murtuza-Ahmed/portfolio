@@ -12,6 +12,16 @@ const FALLBACK_SOCIALS = {
   email: "murtuza.programmer@gmail.com",
 };
 
+/** Site name without any "|" suffix, e.g. "Murtuza Ahmed". */
+function cleanName(siteName: string): string {
+  return siteName.split("|")[0]?.trim() || FALLBACK_NAME;
+}
+
+/** First word of the clean name, for the `< Name />` brand mark. */
+function brandWord(siteName: string): string {
+  return cleanName(siteName).split(/\s+/)[0] || "Murtuza";
+}
+
 export function Footer() {
   const [siteName, setSiteName] = useState(FALLBACK_NAME);
   const [socials, setSocials] = useState(FALLBACK_SOCIALS);
@@ -59,14 +69,18 @@ export function Footer() {
     <footer className="lg:justify-evenly lg:min-w-full border-t border-forge-line bg-white dark:bg-[#050505]">
       <div className="container lg:max-w-full px-4 py-10">
         <div className="flex flex-col items-center justify-between space-y-6 md:flex-row md:space-y-0">
-          <div className="flex items-center space-x-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-[120deg] from-[#8a5c09] to-[#ce830b] text-[#140e04]">
-              <span className="font-display text-sm font-bold">
-                {siteName.charAt(0).toUpperCase()}
+          <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
+            <span className="font-mono text-base font-bold tracking-tight text-foreground">
+              <span aria-hidden="true" className="text-forge-amber">
+                {"<"}
               </span>
-            </div>
+              <span className="mx-1.5">{brandWord(siteName)}</span>
+              <span aria-hidden="true" className="text-forge-amber">
+                {"/>"}
+              </span>
+            </span>
             <p className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.2em] text-forge-mute">
-              © {new Date().getFullYear()} {siteName}
+              © {new Date().getFullYear()} {cleanName(siteName)}
             </p>
           </div>
 

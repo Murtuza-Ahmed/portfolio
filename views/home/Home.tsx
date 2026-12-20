@@ -11,6 +11,7 @@ import {
   ForgeSectionHeader,
 } from "@/components/forge";
 import { WorkList } from "@/components/work-list";
+import { LabSection } from "@/components/lab-section";
 
 // API projects carry `technologies` / `liveUrl` / `githubUrl`; the legacy
 // `badges` / `live` / `github` fields are kept as fallbacks.
@@ -366,6 +367,9 @@ export default function Home() {
           )}
         </div>
       </section>
+
+      {/* Lab Section — experiments & side builds */}
+      <LabSection />
 
       {/* Experience Section */}
       <section id="experience">

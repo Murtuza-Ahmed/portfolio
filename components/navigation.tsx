@@ -10,6 +10,7 @@ import {
   Code2,
   User,
   Briefcase,
+  FlaskConical,
   FileText,
   Mail,
 } from "lucide-react";
@@ -21,9 +22,20 @@ const navigation = [
   { name: "Home", href: "/", icon: Code2 },
   { name: "About", href: "/about", icon: User },
   { name: "Projects", href: "/projects", icon: Briefcase },
+  { name: "Lab", href: "/#lab", icon: FlaskConical },
   { name: "Resume", href: "/resume", icon: FileText },
   { name: "Contact", href: "/contact", icon: Mail },
 ];
+
+/**
+ * Brand word for the `< Name />` logo: first word of the site name before
+ * any "|" suffix, so a settings value like "Murtuza Ahmed | Full-Stack
+ * Developer" still renders a clean `< Murtuza />` in the navbar.
+ */
+function brandWord(siteName: string): string {
+  const clean = siteName.split("|")[0]?.trim() ?? "";
+  return clean.split(/\s+/)[0] || "Murtuza";
+}
 
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
@@ -51,12 +63,19 @@ export function Navigation() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-forge-line bg-white/85 backdrop-blur-xl dark:bg-[#050505]/85 supports-[backdrop-filter]:bg-white/70 dark:supports-[backdrop-filter]:bg-[#050505]/70">
       <div className="lg:justify-between lg:min-w-full container flex h-16 items-center justify-evenly px-4">
-        <Link href="/" className="group flex items-center space-x-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-[120deg] from-[#8a5c09] to-[#ce830b] text-[#140e04] shadow-[0_4px_18px_-2px_rgba(255,178,56,0.55)] transition-shadow group-hover:shadow-[0_4px_26px_-2px_rgba(255,178,56,0.8)]">
-            <Code2 className="h-4 w-4" />
-          </div>
-          <span className="font-display text-xl font-bold tracking-tight text-foreground">
-            {siteName}
+        <Link
+          href="/"
+          aria-label="Murtuza Ahmed — home"
+          className="group flex items-center font-mono text-lg font-bold tracking-tight text-foreground sm:text-xl"
+        >
+          <span aria-hidden="true" className="text-forge-amber">
+            {"<"}
+          </span>
+          <span className="mx-1.5 transition-colors group-hover:text-forge-amber">
+            {brandWord(siteName)}
+          </span>
+          <span aria-hidden="true" className="text-forge-amber">
+            {"/>"}
           </span>
         </Link>
 
@@ -67,13 +86,19 @@ export function Navigation() {
               key={item.name}
               href={item.href}
               className={cn(
-                "font-mono text-[0.72rem] font-semibold uppercase tracking-[0.18em] transition-colors",
+                "group font-mono text-[0.72rem] font-semibold uppercase tracking-[0.18em] transition-colors",
                 pathname === item.href
                   ? "text-forge-amber"
                   : "text-forge-mute hover:text-foreground"
               )}
             >
               {item.name}
+              <span
+                aria-hidden="true"
+                className="ml-1 normal-case tracking-normal text-forge-amber/70 transition-colors group-hover:text-forge-amber"
+              >
+                {"/>"}
+              </span>
             </Link>
           ))}
         </nav>
@@ -117,7 +142,15 @@ export function Navigation() {
                       )}
                     >
                       <Icon className="h-5 w-5" />
-                      <span>{item.name}</span>
+                      <span>
+                        {item.name}
+                        <span
+                          aria-hidden="true"
+                          className="ml-1.5 font-mono text-sm text-forge-amber/70"
+                        >
+                          {"/>"}
+                        </span>
+                      </span>
                     </Link>
                   );
                 })}

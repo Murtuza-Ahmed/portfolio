@@ -3,6 +3,7 @@ import connectDB from "@/lib/database/connection"
 import Settings from "@/models/Settings"
 import { settingsSchema } from "@/lib/validations/schemas"
 import { createSuccessResponse, createErrorResponse, getErrorMessage, HTTP_STATUS } from "@/lib/utils/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 // Get default settings
 function getDefaultSettings() {
@@ -25,6 +26,8 @@ function getDefaultSettings() {
 
 // GET /api/admin/settings - Get all settings
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
   try {
     await connectDB()
 
@@ -51,6 +54,8 @@ export async function GET() {
 
 // PUT /api/admin/settings - Update settings (upsert)
 export async function PUT(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     await connectDB()
 
@@ -96,6 +101,8 @@ export async function PUT(request: NextRequest) {
 
 // DELETE /api/admin/settings - Reset settings to defaults
 export async function DELETE() {
+  const denied = await requireAdmin()
+  if (denied) return denied
   try {
     await connectDB()
 

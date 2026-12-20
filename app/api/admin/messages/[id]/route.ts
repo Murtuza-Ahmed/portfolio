@@ -2,9 +2,12 @@ import { type NextRequest, NextResponse } from "next/server"
 import connectDB from "@/lib/database/connection"
 import ContactMessage from "@/models/ContactMessage"
 import { createSuccessResponse, createErrorResponse, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 // GET /api/admin/messages/[id] - Get message by ID
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()
@@ -31,6 +34,8 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
 
 // PUT /api/admin/messages/[id] - Update message status
 export async function PUT(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()
@@ -64,6 +69,8 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
 
 // DELETE /api/admin/messages/[id] - Delete message
 export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()

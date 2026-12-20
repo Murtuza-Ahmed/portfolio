@@ -31,12 +31,49 @@ const fallbackTechNames = [
   "Docker",
 ];
 
-/** Render a year from a date-ish value without ever showing "NaN". */
-function safeYear(value: unknown): string {
+/** Render "Mon YYYY" from a date-ish value without ever showing "NaN". */
+function safeMonthYear(value: unknown): string {
   if (!value) return "";
   const d = new Date(value as string);
-  return Number.isNaN(d.getTime()) ? "" : String(d.getFullYear());
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 }
+
+type ExperienceRow = {
+  key: string;
+  period: string;
+  title: string;
+  company: string;
+  description?: string;
+  tags: string[];
+};
+
+/**
+ * CV fallback (resume-murtuza-ahmed.pdf, Dec 2026) shown when the
+ * experience API has no entries yet, so visitors always see the real
+ * work history instead of an admin-panel empty state.
+ */
+const CV_EXPERIENCE: ExperienceRow[] = [
+  {
+    key: "suffah-tech",
+    period: "Sep 2023 – Feb 2025",
+    title: "MERN Stack Developer",
+    company: "Suffah Tech · Karachi, Pakistan",
+    description:
+      "Developed and maintained full-stack web applications with React, Next.js, Node.js and MongoDB — reusable components, REST APIs, authentication and authorization, and an Institute Management System (IMS).",
+    tags: ["React", "Next.js", "Node.js", "MongoDB", "REST APIs"],
+  },
+  {
+    key: "tekgravity",
+    period: "May 2022 – Jul 2022",
+    title: "WordPress Developer Intern",
+    company: "TekGravity · Remote",
+    description:
+      "Three-month internship building and customizing WordPress websites — layouts, functionality, debugging and maintenance of existing sites.",
+    tags: ["WordPress", "PHP", "Frontend"],
+  },
+];
 
 /** Rotation order for the hero tech-stack groups. */
 const TECH_GROUP_ORDER = [
@@ -240,13 +277,13 @@ export default function Home() {
             <div className="mt-6 font-display text-2xl font-semibold text-forge-amber md:text-4xl">
               <TypeAnimation
                 sequence={[
-                  "MERN Stack Developer",
+                  "E-commerce Developer",
                   1000,
-                  "Full Stack Developer",
+                  "Full-Stack Developer",
                   1000,
-                  "Frontend Developer",
+                  "NestJS + Next.js",
                   1000,
-                  "Backend Developer",
+                  "Store Builder for Small Brands",
                   1000,
                 ]}
                 wrapper="span"
@@ -256,10 +293,10 @@ export default function Home() {
               />
             </div>
             <p className="forge-lead mt-6 max-w-2xl">
-              I craft modern, scalable web applications using React, Next.js,
-              Node.js, NestJS, PostgreSQL, MongoDB, and Docker. Passionate
-              about creating seamless user experiences and production-ready
-              backend solutions.
+              I build online stores for small brands — storefront, backend,
+              auth and admin, end to end. Right now I&apos;m building my own
+              clothing e-commerce store with a NestJS backend, and I ship on
+              AWS with Docker and CI/CD.
             </p>
           </ForgeReveal>
 
@@ -294,9 +331,9 @@ export default function Home() {
       <section id="about">
         <div className="forge-section">
           <ForgeSectionHeader
-            eyebrow="About"
-            title="Clean structure, strong execution."
-            lead="I translate business needs into a polished digital presence using thoughtful layout, consistent spacing, and clear visual hierarchy. Every section is built to feel intentional and premium."
+            eyebrow="About />"
+            title="A developer who ships the whole store."
+            lead="Full-stack developer from Karachi — MERN Stack Developer at Suffah Tech (2023–2025), now building my own clothing store end to end: OTP signup, JWT sessions, role-based access, admin and all."
           />
           <ForgeReveal>
             <div className="mx-auto max-w-3xl">
@@ -324,9 +361,9 @@ export default function Home() {
         <div className="forge-section">
           <ForgeSectionHeader eyebrow="Projects" title="Featured work" />
           {projects.length === 0 ? (
-            <div className="forge-card p-12 text-center text-muted-foreground">
-              Projects added from the admin panel will appear here.
-            </div>
+            <p className="text-center font-mono text-sm text-forge-mute">
+              Selected work is being updated — see the Lab below meanwhile.
+            </p>
           ) : (
             <ForgeReveal>
               <WorkList
@@ -362,58 +399,71 @@ export default function Home() {
       {/* Lab Section — experiments & side builds */}
       <LabSection />
 
-      {/* Experience Section */}
+      {/* Experience Section — mono rows like the Lab, real history only */}
       <section id="experience">
         <div className="forge-section">
           <ForgeSectionHeader
-            eyebrow="Experience"
-            title="Built for real results"
+            eyebrow="Experience />"
+            title="Where I've shipped real work."
+            lead="Production applications, business systems and client sites — the work behind the store I am building now."
           />
-          {experience.length === 0 ? (
-            <div className="forge-card p-12 text-center text-muted-foreground">
-              Experience entries added from the admin panel will appear here.
-            </div>
-          ) : (
-            <div className="grid gap-6 lg:grid-cols-2">
-              {experience.map((item, index) => {
-                const start = safeYear(item.startDate);
-                const end = item.endDate ? safeYear(item.endDate) : "Present";
-                const period = start ? `${start} - ${end}` : end;
-                return (
-                  <ForgeReveal
-                    key={item._id}
-                    delay={(index % 2) * 100}
-                  >
-                    <div className="forge-card forge-card-hover h-full p-6">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <h3 className="forge-h3">
-                            {item.jobTitle || "Role"}
-                          </h3>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {item.company || ""}
-                          </p>
-                        </div>
-                        <span className="forge-ghost-num text-5xl">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                      {period && (
-                        <div className="mt-4">
-                          <span className="forge-chip">{period}</span>
-                        </div>
-                      )}
-                      {item.description && (
-                        <p className="mt-4 leading-7 text-muted-foreground">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-                  </ForgeReveal>
-                );
-              })}
-            </div>
-          )}
+          <div className="mx-auto max-w-4xl">
+            {(experience.length > 0
+              ? experience.map<ExperienceRow>((item) => {
+                  const start = safeMonthYear(item.startDate);
+                  const end = item.endDate
+                    ? safeMonthYear(item.endDate)
+                    : "Present";
+                  return {
+                    key: item._id,
+                    period: start ? `${start} – ${end}` : end,
+                    title: item.jobTitle || "Role",
+                    company: item.company || "",
+                    description: item.description,
+                    tags: item.technologies ?? [],
+                  };
+                })
+              : CV_EXPERIENCE
+            ).map((row, index) => (
+              <ForgeReveal key={row.key} delay={index * 100}>
+                <article className="flex flex-col gap-3 border-t border-forge-line py-6 transition-colors last:border-b hover:border-forge-amber/50 sm:flex-row sm:gap-8">
+                  <p className="shrink-0 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-forge-amber sm:w-44 sm:pt-1.5">
+                    {row.period}
+                  </p>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display text-xl font-bold tracking-tight text-foreground">
+                      {row.title}
+                    </h3>
+                    {row.company && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {row.company}
+                      </p>
+                    )}
+                    {row.description && (
+                      <p className="mt-2 leading-7 text-muted-foreground">
+                        {row.description}
+                      </p>
+                    )}
+                    {row.tags.length > 0 && (
+                      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[0.65rem] font-medium uppercase tracking-[0.2em] text-forge-mute">
+                        {row.tags.map((tag) => (
+                          <span key={tag}>
+                            <span
+                              aria-hidden="true"
+                              className="text-forge-amber/70"
+                            >
+                              #
+                            </span>
+                            {tag}
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              </ForgeReveal>
+            ))}
+          </div>
         </div>
       </section>
 

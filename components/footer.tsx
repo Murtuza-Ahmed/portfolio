@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Github, Linkedin, Twitter, Mail, Heart } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 const FALLBACK_NAME = "Murtuza Ahmed";
 const FALLBACK_SOCIALS = {
@@ -59,10 +59,18 @@ export function Footer() {
   }, []);
 
   const socialLinks = [
-    { name: "GitHub", href: socials.github, icon: Github },
-    { name: "LinkedIn", href: socials.linkedin, icon: Linkedin },
-    { name: "Twitter", href: socials.twitter, icon: Twitter },
-    { name: "Email", href: `mailto:${socials.email}`, icon: Mail },
+    { name: "GitHub", href: socials.github },
+    { name: "LinkedIn", href: socials.linkedin },
+    { name: "Twitter", href: socials.twitter },
+  ];
+
+  const navLinks = [
+    { name: "Home", href: "/" },
+    { name: "Work", href: "/projects" },
+    { name: "Lab", href: "/#lab" },
+    { name: "About", href: "/about" },
+    { name: "Resume", href: "/resume" },
+    { name: "Contact", href: "/contact" },
   ];
 
   return (
@@ -84,33 +92,54 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
-            {socialLinks.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-forge-line text-forge-mute transition-all hover:-translate-y-0.5 hover:border-forge-amber/50 hover:text-forge-amber hover:shadow-[0_0_20px_-4px_rgba(255,178,56,0.5)]"
-                  aria-label={link.name}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span className="sr-only">{link.name}</span>
-                </Link>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            {socialLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-baseline gap-1 font-mono text-sm font-semibold text-forge-mute transition-colors hover:text-forge-amber focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forge-amber"
+                aria-label={`${link.name} (opens in a new tab)`}
+              >
+                {link.name}
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 self-center text-forge-amber transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+                />
+              </Link>
+            ))}
           </div>
         </div>
 
         <hr className="forge-divider my-6" />
 
-        <div className="flex items-center justify-center font-mono text-[0.65rem] uppercase tracking-[0.24em] text-forge-mute">
-          <span>Forged with</span>
-          <Heart className="mx-2 h-3.5 w-3.5 text-forge-amber" />
-          <span>Next.js · Tailwind CSS</span>
-        </div>
+        <nav
+          aria-label="Footer"
+          className="flex flex-col items-center justify-between gap-4 font-mono text-[0.7rem] font-medium uppercase tracking-[0.2em] text-forge-mute md:flex-row"
+        >
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="transition-colors hover:text-forge-amber focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forge-amber"
+              >
+                {link.name}{" "}
+                <span aria-hidden="true" className="text-forge-amber">
+                  {"/>"}
+                </span>
+              </Link>
+            ))}
+          </div>
+          <a
+            href={`mailto:${socials.email}`}
+            className="normal-case tracking-normal transition-colors hover:text-forge-amber focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forge-amber"
+            aria-label={`Email me at ${socials.email}`}
+          >
+            {socials.email}
+          </a>
+        </nav>
       </div>
     </footer>
   );

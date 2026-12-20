@@ -18,6 +18,7 @@ import Image from "next/image";
 import { AboutCode } from "@/components/about-code";
 import { ProofStrip } from "@/components/proof-strip";
 import type { About as AboutType, Skill } from "@/lib/types";
+import { ContactCta } from "@/components/contact-cta";
 
 function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
@@ -392,30 +393,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* Call to Action */}
-      <section>
-        <div className="forge-section">
-          <ForgeReveal>
-            <div className="forge-card p-12 text-center">
-              <ForgeEyebrow centered>Contact</ForgeEyebrow>
-              <h2 className="forge-h2 mt-4">Let&apos;s Work Together</h2>
-              <p className="forge-lead forge-lead-center mt-4">
-                I&apos;m always excited to take on new challenges and
-                collaborate with amazing people. Let&apos;s create something
-                incredible together!
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-                <a href="/contact" className="forge-btn-primary">
-                  Get In Touch
-                </a>
-                <a href="/projects" className="forge-btn-ghost">
-                  View My Work
-                </a>
-              </div>
-            </div>
-          </ForgeReveal>
-        </div>
-      </section>
+      <ContactCta secondaryHref="/projects" secondaryLabel="View my work" />
     </div>
   );
 }

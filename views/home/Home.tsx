@@ -14,6 +14,7 @@ import { WorkList } from "@/components/work-list";
 import { LabSection } from "@/components/lab-section";
 import { AboutCode } from "@/components/about-code";
 import { HeroProof } from "@/components/proof-strip";
+import { ContactCta } from "@/components/contact-cta";
 
 // API projects carry `technologies` / `liveUrl` / `githubUrl`; the legacy
 // `badges` / `live` / `github` fields are kept as fallbacks.
@@ -416,31 +417,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Contact CTA */}
-      <section id="contact">
-        <div className="forge-section">
-          <ForgeReveal>
-            <div className="forge-card forge-card-hover mx-auto max-w-4xl p-12 text-center">
-              <ForgeEyebrow centered>Contact</ForgeEyebrow>
-              <h2 className="forge-h2 mt-4">
-                Let&apos;s create something exceptional.
-              </h2>
-              <p className="forge-lead forge-lead-center mt-5">
-                If you&apos;d like a portfolio with clean structure, polished
-                motion, and fast performance, I&apos;m ready to help.
-              </p>
-              <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-                <Link href="/contact" className="forge-btn-primary">
-                  Hire Me
-                </Link>
-                <Link href="/resume" className="forge-btn-ghost">
-                  Download Resume
-                </Link>
-              </div>
-            </div>
-          </ForgeReveal>
-        </div>
-      </section>
+      <ContactCta />
 
       <a
         href="#top"

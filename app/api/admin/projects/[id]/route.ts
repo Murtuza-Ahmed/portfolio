@@ -3,9 +3,12 @@ import connectDB from "@/lib/database/connection"
 import Project from "@/models/Project"
 import { projectSchema } from "@/lib/validations/schemas"
 import { createSuccessResponse, createErrorResponse, getErrorMessage, isValidObjectId, HTTP_STATUS } from "@/lib/utils/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 // GET /api/admin/projects/[id] - Get project by ID
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()
@@ -32,6 +35,8 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
 
 // PUT /api/admin/projects/[id] - Update project
 export async function PUT(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()
@@ -68,6 +73,8 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
 
 // DELETE /api/admin/projects/[id] - Delete project
 export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   const params = await props.params;
   try {
     await connectDB()

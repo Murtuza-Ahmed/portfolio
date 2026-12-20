@@ -11,9 +11,12 @@ import Experience from "@/models/Experience"
 import Certification from "@/models/Certification"
 import { createSuccessResponse, createErrorResponse, HTTP_STATUS } from "@/lib/utils/api"
 import type { DashboardStats } from "@/lib/types/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 // GET /api/admin/dashboard - Get dashboard statistics
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
   try {
     await connectDB()
 

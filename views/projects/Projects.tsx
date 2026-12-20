@@ -28,14 +28,22 @@ const PAGE_LIMIT = 6;
 
 type SortOption = "newest" | "oldest" | "title";
 
-function ProjectSkeleton() {
+const SKELETON_CASCADE = ["lg:ml-0", "lg:ml-[29%]", "lg:ml-[58%]"] as const;
+
+function ProjectSkeleton({ index }: { index: number }) {
   return (
-    <div className="border-b border-forge-line py-6 first:border-t lg:py-9">
-      <div className="flex items-baseline gap-4 sm:gap-6">
-        <Skeleton className="h-4 w-8 bg-white/10" />
-        <Skeleton className="h-10 w-2/3 bg-white/10 lg:h-12" />
+    <div
+      aria-hidden="true"
+      className={`relative w-full lg:w-[42%] ${SKELETON_CASCADE[index % 3]} ${
+        index === 0 ? "" : "mt-16 lg:mt-14"
+      }`}
+    >
+      <Skeleton className="ml-[14%] aspect-[16/9] w-[86%] rounded-none bg-white/10 lg:ml-[16%] lg:w-[84%]" />
+      <div className="absolute bottom-5 left-0 sm:bottom-7">
+        <Skeleton className="h-8 w-40 bg-white/10" />
+        <Skeleton className="mt-3 h-[3px] w-24 bg-white/10" />
+        <Skeleton className="mt-2.5 h-4 w-8 bg-white/5" />
       </div>
-      <Skeleton className="ml-10 mt-3 h-3 w-1/3 bg-white/5 sm:ml-14" />
     </div>
   );
 }
@@ -212,7 +220,7 @@ export default function Projects() {
         {loading && projects.length === 0 ? (
           <div>
             {Array.from({ length: PAGE_LIMIT }).map((_, i) => (
-              <ProjectSkeleton key={i} />
+              <ProjectSkeleton key={i} index={i} />
             ))}
           </div>
         ) : error ? (

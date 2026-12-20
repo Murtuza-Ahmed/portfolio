@@ -13,6 +13,7 @@ import {
 import { WorkList } from "@/components/work-list";
 import { LabSection } from "@/components/lab-section";
 import { AboutCode } from "@/components/about-code";
+import { HeroProof } from "@/components/proof-strip";
 
 // API projects carry `technologies` / `liveUrl` / `githubUrl`; the legacy
 // `badges` / `live` / `github` fields are kept as fallbacks.
@@ -281,21 +282,9 @@ export default function Home() {
             </div>
           </ForgeReveal>
 
+          {/* Real proof instead of small numbers — see proof-strip.tsx */}
           <ForgeReveal delay={200}>
-            <div className="forge-stats mt-14">
-              <div className="forge-stat">
-                <div className="forge-stat-value">3+</div>
-                <div className="forge-stat-label">Projects Shipped</div>
-              </div>
-              <div className="forge-stat">
-                <div className="forge-stat-value">1+</div>
-                <div className="forge-stat-label">Years Experience</div>
-              </div>
-              <div className="forge-stat">
-                <div className="forge-stat-value">8+</div>
-                <div className="forge-stat-label">Core Technologies</div>
-              </div>
-            </div>
+            <HeroProof />
           </ForgeReveal>
         </div>
       </section>

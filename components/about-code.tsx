@@ -84,6 +84,14 @@ function buildLines(skills: string[], compact: boolean): Token[][] {
       { text: "'github.com/Murtuza-Ahmed'", className: str },
       { text: ";", className: punct },
     ],
+    [
+      { text: "    this", className: kw },
+      { text: ".", className: punct },
+      { text: "availability", className: prop },
+      { text: " = ", className: punct },
+      { text: "'Open to freelance projects'", className: str },
+      { text: ";", className: punct },
+    ],
     [{ text: "  }", className: punct }],
     [],
   ];
@@ -154,6 +162,7 @@ export function AboutCode({
     "Murtuza Ahmed, Full-Stack Developer based in Karachi, Pakistan.",
     "Focus: e-commerce for small brands.",
     "GitHub: github.com/Murtuza-Ahmed.",
+    "Open to freelance projects.",
     compact
       ? ""
       : "Currently building a clothing e-commerce store end to end, premium backend templates on GitHub, and this portfolio.",

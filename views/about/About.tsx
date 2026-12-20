@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { AboutCode } from "@/components/about-code";
+import { ProofStrip } from "@/components/proof-strip";
 import type { About as AboutType, Skill } from "@/lib/types";
 
 function asArray<T>(value: unknown): T[] {
@@ -35,6 +36,14 @@ const valueIcons: Record<string, LucideIcon> = {
   "Continuous Learning": Award,
   "User-Centric": Heart,
 };
+
+/**
+ * Quick Facts numbers are hidden for now — "1+ Happy Clients" and
+ * friends undersell the work. Flip this to true when the numbers
+ * are genuinely strong; until then the real-proof strip shows
+ * in the same slot (components/proof-strip.tsx).
+ */
+const SHOW_QUICK_FACTS = false;
 
 const quickFacts = [
   { value: "3+", label: "Projects" },
@@ -261,18 +270,22 @@ export default function About() {
           </div>
 
           <ForgeReveal delay={0.1}>
-            <div className="grid grid-cols-2 gap-4 mt-12 lg:grid-cols-4">
-              {quickFacts.map((fact) => (
-                <div key={fact.label} className="forge-card p-6 text-center">
-                  <div className="font-display text-3xl font-bold text-foreground">
-                    {fact.value}
+            {SHOW_QUICK_FACTS ? (
+              <div className="grid grid-cols-2 gap-4 mt-12 lg:grid-cols-4">
+                {quickFacts.map((fact) => (
+                  <div key={fact.label} className="forge-card p-6 text-center">
+                    <div className="font-display text-3xl font-bold text-foreground">
+                      {fact.value}
+                    </div>
+                    <div className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-forge-mute mt-2">
+                      {fact.label}
+                    </div>
                   </div>
-                  <div className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-forge-mute mt-2">
-                    {fact.label}
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <ProofStrip />
+            )}
           </ForgeReveal>
         </div>
       </section>

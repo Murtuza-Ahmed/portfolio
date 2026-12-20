@@ -3,6 +3,7 @@ import connectDB from "@/lib/database/connection"
 import Home from "@/models/Home"
 import { homeSchema } from "@/lib/validations/schemas"
 import { createSuccessResponse, createErrorResponse, getErrorMessage, HTTP_STATUS } from "@/lib/utils/api"
+import { requireAdmin } from "@/lib/auth/require-admin"
 
 function getDefaultHome() {
   return {
@@ -17,6 +18,8 @@ function getDefaultHome() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin()
+  if (denied) return denied
   try {
     await connectDB()
 
@@ -41,6 +44,8 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
   try {
     await connectDB()
 
@@ -82,6 +87,8 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE() {
+  const denied = await requireAdmin()
+  if (denied) return denied
   try {
     await connectDB()
 

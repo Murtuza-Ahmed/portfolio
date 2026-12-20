@@ -12,6 +12,7 @@ import {
 } from "@/components/forge";
 import { WorkList } from "@/components/work-list";
 import { LabSection } from "@/components/lab-section";
+import { AboutCode } from "@/components/about-code";
 
 // API projects carry `technologies` / `liveUrl` / `githubUrl`; the legacy
 // `badges` / `live` / `github` fields are kept as fallbacks.
@@ -307,24 +308,24 @@ export default function Home() {
             title="Clean structure, strong execution."
             lead="I translate business needs into a polished digital presence using thoughtful layout, consistent spacing, and clear visual hierarchy. Every section is built to feel intentional and premium."
           />
-          <div className="grid gap-6 sm:grid-cols-2">
-            <ForgeReveal>
-              <div className="forge-card forge-card-hover p-6">
-                <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-forge-mute">
-                  Experience
-                </p>
-                <p className="forge-h3 mt-4">MERN + product-driven apps</p>
-              </div>
-            </ForgeReveal>
-            <ForgeReveal delay={100}>
-              <div className="forge-card forge-card-hover p-6">
-                <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-forge-mute">
-                  Approach
-                </p>
-                <p className="forge-h3 mt-4">Less noise, more clarity.</p>
-              </div>
-            </ForgeReveal>
-          </div>
+          <ForgeReveal>
+            <div className="mx-auto max-w-3xl">
+              <AboutCode
+                compact
+                skills={skills
+                  .filter((s) => (s.skillType || "technical") === "technical")
+                  .map((s) => s.name)}
+              />
+            </div>
+          </ForgeReveal>
+          <ForgeReveal delay={100}>
+            <div className="mt-8 text-center">
+              <Link href="/about" className="forge-btn-ghost group">
+                More About Me
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </ForgeReveal>
         </div>
       </section>
 

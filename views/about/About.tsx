@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
+import { AboutCode } from "@/components/about-code";
 import type { About as AboutType, Skill } from "@/lib/types";
 
 function asArray<T>(value: unknown): T[] {
@@ -250,21 +251,29 @@ export default function About() {
             </ForgeReveal>
 
             <ForgeReveal delay={0.15}>
-              <ForgeEyebrow>Quick Facts</ForgeEyebrow>
-              <div className="grid grid-cols-2 gap-4 mt-6">
-                {quickFacts.map((fact) => (
-                  <div key={fact.label} className="forge-card p-6 text-center">
-                    <div className="font-display text-3xl font-bold text-foreground">
-                      {fact.value}
-                    </div>
-                    <div className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-forge-mute mt-2">
-                      {fact.label}
-                    </div>
-                  </div>
-                ))}
+              <ForgeEyebrow>About /&gt;</ForgeEyebrow>
+              <div className="mt-6">
+                <AboutCode
+                  skills={technicalSkills.map((s) => s.name)}
+                />
               </div>
             </ForgeReveal>
           </div>
+
+          <ForgeReveal delay={0.1}>
+            <div className="grid grid-cols-2 gap-4 mt-12 lg:grid-cols-4">
+              {quickFacts.map((fact) => (
+                <div key={fact.label} className="forge-card p-6 text-center">
+                  <div className="font-display text-3xl font-bold text-foreground">
+                    {fact.value}
+                  </div>
+                  <div className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-forge-mute mt-2">
+                    {fact.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </ForgeReveal>
         </div>
       </section>
 

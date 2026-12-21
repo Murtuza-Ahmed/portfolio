@@ -1,39 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ForgeReveal, ForgeEyebrow, ForgeSectionHeader } from "@/components/forge";
-import {
-  Coffee,
-  Music,
-  Camera,
-  BookOpen,
-  Award,
-  Users,
-  Target,
-  Heart,
-  Loader2,
-  type LucideIcon,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Image from "next/image";
+import { AboutCode } from "@/components/about-code";
+import { ProofStrip } from "@/components/proof-strip";
 import type { About as AboutType, Skill } from "@/lib/types";
+import { ContactCta } from "@/components/contact-cta";
 
 function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
 
-const interestIcons: Record<string, LucideIcon> = {
-  Coffee: Coffee,
-  Photography: Camera,
-  Music: Music,
-  Reading: BookOpen,
-};
-
-const valueIcons: Record<string, LucideIcon> = {
-  "Quality First": Target,
-  Collaboration: Users,
-  "Continuous Learning": Award,
-  "User-Centric": Heart,
-};
+/**
+ * Quick Facts numbers are hidden for now — "1+ Happy Clients" and
+ * friends undersell the work. Flip this to true when the numbers
+ * are genuinely strong; until then the real-proof strip shows
+ * in the same slot (components/proof-strip.tsx).
+ */
+const SHOW_QUICK_FACTS = false;
 
 const quickFacts = [
   { value: "3+", label: "Projects" },
@@ -42,7 +28,31 @@ const quickFacts = [
   { value: "5+", label: "Technologies" },
 ];
 
-const SKILL_TAB_ORDER = [
+/** Honest fallback bio (from the CV) — shown only if admin bio is empty. */
+const FALLBACK_BIO = [
+  "I'm Murtuza Ahmed, a full-stack developer from Karachi, Pakistan. I build online stores for small brands — storefront, backend, auth, and admin, end to end.",
+  "I worked as a MERN Stack Developer at Suffah Tech (Sep 2023 – Feb 2025), building production web applications and an Institute Management System. Right now I'm building my own clothing e-commerce store with a NestJS backend: email OTP signup, JWT sessions, and role-based access control — deployed on AWS with Docker, Nginx and CI/CD.",
+  "I've also published two open-source backend templates (MongoDB and PostgreSQL) that other developers can start from. Open to freelance projects — if you're a small brand that needs a store that actually works, let's talk.",
+];
+
+const FALLBACK_VALUES = [
+  "Clean Code",
+  "Security",
+  "Performance",
+  "Continuous Learning",
+  "Honest Communication",
+];
+
+const FALLBACK_INTERESTS = [
+  "E-commerce Development",
+  "Backend Architecture",
+  "Open Source",
+  "Web Performance",
+  "Clean Architecture",
+  "Problem Solving",
+];
+
+const SKILL_GROUP_ORDER = [
   "Frontend",
   "Backend",
   "Database",
@@ -51,84 +61,145 @@ const SKILL_TAB_ORDER = [
   "Other",
 ];
 
-function clampPct(value: unknown): number {
-  return typeof value === "number" ? Math.min(100, Math.max(0, value)) : 0;
+/** CV skill groups — shown when the skills API has no entries yet. */
+const CV_SKILL_GROUPS: { category: string; skills: string[] }[] = [
+  {
+    category: "Core",
+    skills: [
+      "JavaScript",
+      "TypeScript",
+      "React.js",
+      "Next.js",
+      "Node.js",
+      "Express.js",
+      "NestJS",
+      "HTML5",
+      "CSS3",
+      "Tailwind CSS",
+      "Bootstrap",
+      "REST APIs",
+    ],
+  },
+  {
+    category: "Data & State",
+    skills: [
+      "MongoDB",
+      "PostgreSQL",
+      "Prisma",
+      "TypeORM",
+      "Redux",
+      "Zustand",
+      "TanStack Query",
+      "JWT Authentication",
+      "OTP Auth",
+      "RBAC",
+    ],
+  },
+  {
+    category: "DevOps & Cloud",
+    skills: [
+      "AWS EC2",
+      "AWS S3",
+      "CloudFront",
+      "Docker",
+      "Nginx",
+      "GitHub Actions CI/CD",
+      "Linux",
+      "Vercel",
+      "SSL (Certbot)",
+    ],
+  },
+  {
+    category: "Tools",
+    skills: [
+      "Git",
+      "GitHub",
+      "VS Code",
+      "Postman",
+      "npm",
+      "Vite",
+      "ESLint",
+      "Vitest",
+      "Sentry",
+      "MongoDB Atlas",
+      "Neon PostgreSQL",
+      "Supabase",
+    ],
+  },
+];
+
+type SkillGroup = { category: string; skills: string[] };
+
+/** Group DB skills by category in display order; extras keep their name. */
+function groupSkills(skills: Skill[]): SkillGroup[] {
+  const groups: SkillGroup[] = [];
+  for (const cat of SKILL_GROUP_ORDER) {
+    const names = skills.filter((s) => s.category === cat).map((s) => s.name);
+    if (names.length > 0) groups.push({ category: cat, skills: names });
+  }
+  const extraCats = [
+    ...new Set(
+      skills
+        .map((s) => s.category)
+        .filter((c) => c && !SKILL_GROUP_ORDER.includes(c)),
+    ),
+  ];
+  for (const cat of extraCats) {
+    groups.push({
+      category: cat,
+      skills: skills.filter((s) => s.category === cat).map((s) => s.name),
+    });
+  }
+  return groups;
 }
 
-/** Tabbed, filterable skill grid — one tab per category present in the list. */
-function SkillTabs({ skills }: { skills: Skill[] }) {
-  const tabs = useMemo(() => {
-    const ordered = SKILL_TAB_ORDER.filter((c) =>
-      skills.some((s) => s.category === c),
-    );
-    const extra = [...new Set(skills.map((s) => s.category).filter(Boolean))].filter(
-      (c) => !SKILL_TAB_ORDER.includes(c as string),
-    ) as string[];
-    return [...ordered, ...extra];
-  }, [skills]);
-
-  const [active, setActive] = useState("All");
-  const visible =
-    active === "All" ? skills : skills.filter((s) => s.category === active);
-
-  if (skills.length === 0) {
-    return (
-      <p className="mt-12 text-center text-muted-foreground">
-        Skills added from the admin panel will appear here.
-      </p>
-    );
-  }
-
+/**
+ * Mono grouped skill list — category label left, dot-separated names
+ * right, hairline rows. No proficiency percentages: invented precision
+ * helps nobody, and hover-only bars never worked on mobile.
+ */
+function SkillGroups({ groups }: { groups: SkillGroup[] }) {
   return (
-    <div className="mt-12">
-      <div className="flex flex-wrap justify-center gap-2">
-        {["All", ...tabs].map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActive(tab)}
-            className={`forge-tab ${active === tab ? "forge-tab-active" : ""}`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
+    <div className="mx-auto max-w-4xl">
+      {groups.map((group, index) => (
+        <ForgeReveal key={group.category} delay={index * 80}>
+          <div className="flex flex-col gap-2 border-t border-forge-line py-5 transition-colors last:border-b hover:border-forge-amber/50 sm:flex-row sm:gap-8">
+            <p className="shrink-0 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-forge-amber sm:w-44 sm:pt-1">
+              {group.category}
+            </p>
+            <p className="min-w-0 flex-1 font-mono text-sm leading-7 text-foreground/85">
+              {group.skills.join(" · ")}
+            </p>
+          </div>
+        </ForgeReveal>
+      ))}
+    </div>
+  );
+}
 
-      {/* Compact scannable grid — names always visible;
-          hovering a row reveals its proficiency bar + %, hides on leave */}
-      <div
-        key={active}
-        className="forge-tab-enter mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
-      >
-        {visible.map((skill) => {
-          const pct = clampPct(skill.proficiency);
-          return (
-            <div
-              key={skill._id}
-              className="group rounded-xl border border-forge-line bg-black/[0.02] dark:bg-white/[0.02] px-4 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(255,178,56,0.45)] hover:bg-[rgba(255,178,56,0.05)] hover:shadow-[0_10px_32px_-12px_rgba(255,178,56,0.4)]"
+/** One mono list column (Values or Interests) — no icons, no filler. */
+function MonoList({ label, items }: { label: string; items: string[] }) {
+  return (
+    <div>
+      <ForgeEyebrow>{label}</ForgeEyebrow>
+      <ul className="mt-6">
+        {items.map((item, index) => (
+          <li
+            key={item}
+            className="flex items-baseline gap-4 border-t border-forge-line py-3.5 transition-colors last:border-b hover:border-forge-amber/50"
+          >
+            <span
+              aria-hidden="true"
+              className="font-mono text-xs font-semibold text-forge-amber"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 truncate text-sm font-medium text-foreground/80 transition-colors duration-300 group-hover:text-foreground">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-forge-amber/50 transition-all duration-300 group-hover:bg-forge-amber group-hover:shadow-[0_0_8px_rgba(255,178,56,0.9)]" />
-                  <span className="truncate">{skill.name}</span>
-                </span>
-                <span className="shrink-0 font-mono text-[0.68rem] text-forge-amber opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  {pct}%
-                </span>
-              </div>
-              <div className="h-1 w-0 overflow-hidden rounded-full bg-black/10 dark:bg-white/10 transition-all duration-500 ease-out group-hover:mt-2.5 group-hover:w-full">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#8a5c09] to-[#ffb238]"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-6 text-center font-mono text-[0.62rem] uppercase tracking-[0.2em] text-forge-mute">
-        Hover any skill to reveal proficiency
-      </p>
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight text-foreground">
+              {item}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -176,82 +247,79 @@ export default function About() {
     (s) => s.skillType === "engineering"
   );
 
+  const bioParagraphs = about?.bio
+    ? about.bio.split(/\n+/).filter(Boolean)
+    : FALLBACK_BIO;
+  // Hero lead = first sentence of the real bio, so it can never
+  // contradict what the admin panel says.
+  const heroLead = bioParagraphs[0]?.split(/(?<=[.!?])\s+/)[0];
+
+  const values = asArray<string>(about?.values);
+  const interests = asArray<string>(about?.interests);
+
+  const technicalGroups =
+    technicalSkills.length > 0
+      ? groupSkills(technicalSkills)
+      : CV_SKILL_GROUPS;
+  const engineeringGroups = groupSkills(engineeringSkills);
+
   return (
     <div className="relative">
-      {/* Hero Section */}
+      {/* Hero Section — left-aligned, small photo, bio-driven lead */}
       <section className="relative overflow-hidden">
         <div className="forge-hero-glow" />
-        <div className="forge-section text-center">
+        <div className="forge-section">
           <ForgeReveal>
-            {about?.profileImage && (
-              <div className="relative mx-auto h-32 w-32 rounded-full border-2 border-forge-amber/40 shadow-[0_0_48px_-8px_rgba(255,178,56,0.5)]">
-                <Image
-                  src={about.profileImage}
-                  alt="Profile"
-                  width={128}
-                  height={128}
-                  className="rounded-full object-cover"
-                />
-              </div>
-            )}
-            <div className="mt-8 space-y-4">
-              <ForgeEyebrow centered>Profile</ForgeEyebrow>
-              <h1 className="forge-h1">About Me</h1>
-              <p className="forge-lead forge-lead-center">
-                I&apos;m a Full Stack Developer experienced in MERN and
-                TypeScript-based backends. I build scalable, production-ready
-                applications using React, Next.js, Node.js, NestJS, PostgreSQL,
-                MongoDB, and Docker.
-              </p>
+            <div className="flex items-center gap-5">
+              {about?.profileImage && (
+                <div className="relative h-20 w-20 shrink-0 rounded-full border-2 border-forge-amber/40 shadow-[0_0_36px_-8px_rgba(255,178,56,0.5)]">
+                  <Image
+                    src={about.profileImage}
+                    alt="Murtuza Ahmed"
+                    width={80}
+                    height={80}
+                    className="rounded-full object-cover"
+                  />
+                </div>
+              )}
+              <ForgeEyebrow>About /&gt;</ForgeEyebrow>
             </div>
+            <h1 className="forge-h1 mt-8 max-w-3xl">
+              I build online stores for small brands.
+            </h1>
+            {heroLead && (
+              <p className="forge-lead mt-6 max-w-2xl">{heroLead}</p>
+            )}
           </ForgeReveal>
         </div>
       </section>
 
-      {/* Bio + Quick Facts Section */}
+      {/* Bio + code block */}
       <section>
         <div className="forge-section">
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             <ForgeReveal>
               <ForgeEyebrow>My Journey</ForgeEyebrow>
               <div className="space-y-4 text-muted-foreground leading-relaxed mt-6">
-                {about?.bio ? (
-                  about.bio
-                    .split(/\n+/)
-                    .map((para, i) => <p key={i}>{para}</p>)
-                ) : (
-                  <>
-                    <p>
-                      My journey into web development started during my
-                      computer science studies, where I discovered my passion
-                      for creating digital experiences that make a
-                      difference. What began as curiosity about how websites
-                      work evolved into a deep love for crafting elegant
-                      solutions to complex problems.
-                    </p>
-                    <p>
-                      Over the past years, I&apos;ve had the privilege of
-                      working with startups and established companies, helping
-                      them bring their visions to life through code. I
-                      specialize in the MERN stack but I&apos;m always eager to
-                      learn new technologies that can help me build better
-                      products.
-                    </p>
-                    <p>
-                      When I&apos;m not coding, you&apos;ll find me exploring
-                      new experiences, experimenting with new things, or
-                      contributing to open-source projects. I believe that the
-                      best developers are those who never stop learning and
-                      growing, both professionally and personally.
-                    </p>
-                  </>
-                )}
+                {bioParagraphs.map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
               </div>
             </ForgeReveal>
 
             <ForgeReveal delay={0.15}>
-              <ForgeEyebrow>Quick Facts</ForgeEyebrow>
-              <div className="grid grid-cols-2 gap-4 mt-6">
+              <ForgeEyebrow>About /&gt;</ForgeEyebrow>
+              <div className="mt-6">
+                <AboutCode
+                  skills={technicalSkills.map((s) => s.name)}
+                />
+              </div>
+            </ForgeReveal>
+          </div>
+
+          <ForgeReveal delay={0.1}>
+            {SHOW_QUICK_FACTS ? (
+              <div className="grid grid-cols-2 gap-4 mt-12 lg:grid-cols-4">
                 {quickFacts.map((fact) => (
                   <div key={fact.label} className="forge-card p-6 text-center">
                     <div className="font-display text-3xl font-bold text-foreground">
@@ -263,137 +331,67 @@ export default function About() {
                   </div>
                 ))}
               </div>
+            ) : (
+              <ProofStrip />
+            )}
+          </ForgeReveal>
+        </div>
+      </section>
+
+      <hr className="forge-divider" />
+
+      {/* Skills Section — mono grouped list, no proficiency bars */}
+      <section>
+        <div className="forge-section">
+          <ForgeSectionHeader
+            eyebrow="Skills />"
+            title="What I work with."
+            lead="The stack behind the store, the templates and the production apps — grouped the way I actually use it."
+          />
+
+          <SkillGroups groups={technicalGroups} />
+
+          {engineeringGroups.length > 0 && (
+            <div className="mt-14">
+              <ForgeSectionHeader
+                eyebrow="Engineering />"
+                title="How I build."
+                lead="The practices I rely on to design, build, and ship reliable software."
+              />
+              <SkillGroups groups={engineeringGroups} />
+            </div>
+          )}
+        </div>
+      </section>
+
+      <hr className="forge-divider" />
+
+      {/* Values + Interests — one mono two-column list */}
+      <section>
+        <div className="forge-section">
+          <ForgeSectionHeader
+            eyebrow="Values & Interests />"
+            title="What drives the work."
+          />
+
+          <div className="mx-auto grid max-w-4xl gap-12 md:grid-cols-2">
+            <ForgeReveal>
+              <MonoList
+                label="Values />"
+                items={values.length > 0 ? values : FALLBACK_VALUES}
+              />
+            </ForgeReveal>
+            <ForgeReveal delay={100}>
+              <MonoList
+                label="Interests />"
+                items={interests.length > 0 ? interests : FALLBACK_INTERESTS}
+              />
             </ForgeReveal>
           </div>
         </div>
       </section>
 
-      <hr className="forge-divider" />
-
-      {/* Skills Section */}
-      <section>
-        <div className="forge-section">
-          <ForgeSectionHeader
-            eyebrow="Skills"
-            title="Technical Skills"
-            lead="Here's a breakdown of my technical expertise across different areas of web development."
-          />
-
-          <ForgeReveal>
-            <SkillTabs skills={technicalSkills} />
-          </ForgeReveal>
-        </div>
-      </section>
-
-      {/* Development / Engineering Skills Section */}
-      {engineeringSkills.length > 0 && (
-        <>
-          <hr className="forge-divider" />
-
-          <section>
-            <div className="forge-section">
-              <ForgeSectionHeader
-                eyebrow="Skills"
-                title="Development / Engineering Skills"
-                lead="The engineering practices and disciplines I rely on to design, build, and ship reliable software."
-              />
-
-              <ForgeReveal>
-                <SkillTabs skills={engineeringSkills} />
-              </ForgeReveal>
-            </div>
-          </section>
-        </>
-      )}
-
-      <hr className="forge-divider" />
-
-      {/* Values Section */}
-      <section>
-        <div className="forge-section">
-          <ForgeSectionHeader
-            eyebrow="Values"
-            title="What Drives Me"
-            lead="These core values guide my approach to development and collaboration."
-          />
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-            {asArray<string>(about?.values).map((value, i) => {
-              const Icon = valueIcons[value] || Target;
-              return (
-                <ForgeReveal key={value} delay={i * 0.08}>
-                  <div className="forge-card forge-card-hover p-6 text-center h-full">
-                    <span className="forge-icon-badge-sm mx-auto">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <h3 className="forge-h3 text-lg mt-4">{value}</h3>
-                    <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                      Guided by this core principle
-                    </p>
-                  </div>
-                </ForgeReveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <hr className="forge-divider" />
-
-      {/* Interests Section */}
-      <section>
-        <div className="forge-section">
-          <ForgeSectionHeader
-            eyebrow="Interests"
-            title="Beyond Code"
-            lead="When I'm not developing, these are the things that inspire and energize me."
-          />
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-            {asArray<string>(about?.interests).map((interest, i) => {
-              const Icon = interestIcons[interest] || Coffee;
-              return (
-                <ForgeReveal key={interest} delay={i * 0.08}>
-                  <div className="forge-card forge-card-hover p-6 text-center h-full">
-                    <span className="forge-icon-badge-sm mx-auto">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <h3 className="forge-h3 text-lg mt-4">{interest}</h3>
-                    <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                      One of my passions
-                    </p>
-                  </div>
-                </ForgeReveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Call to Action */}
-      <section>
-        <div className="forge-section">
-          <ForgeReveal>
-            <div className="forge-card p-12 text-center">
-              <ForgeEyebrow centered>Contact</ForgeEyebrow>
-              <h2 className="forge-h2 mt-4">Let&apos;s Work Together</h2>
-              <p className="forge-lead forge-lead-center mt-4">
-                I&apos;m always excited to take on new challenges and
-                collaborate with amazing people. Let&apos;s create something
-                incredible together!
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-                <a href="/contact" className="forge-btn-primary">
-                  Get In Touch
-                </a>
-                <a href="/projects" className="forge-btn-ghost">
-                  View My Work
-                </a>
-              </div>
-            </div>
-          </ForgeReveal>
-        </div>
-      </section>
+      <ContactCta secondaryHref="/projects" secondaryLabel="View my work" />
     </div>
   );
 }

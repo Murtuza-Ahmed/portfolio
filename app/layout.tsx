@@ -4,7 +4,6 @@ import { Space_Grotesk, Hanken_Grotesk, JetBrains_Mono } from "next/font/google"
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
 import { MicrosoftClarity } from "@/components/microsoft-clarity";
 
 
@@ -37,11 +36,11 @@ const baseUrl = new URL(
 export const metadata: Metadata = {
   metadataBase: baseUrl,
   title: {
-    default: "Murtuza Ahmed - MERN Stack Developer",
-    template: "%s | Murtuza Ahmed - MERN Stack Developer",
+    default: "Murtuza Ahmed — E-commerce Developer",
+    template: "%s | Murtuza Ahmed",
   },
   description:
-    "Full-stack MERN developer specializing in modern web applications with React, Node.js, MongoDB, and Express. Building scalable, user-focused solutions.",
+    "Full-stack developer building online stores for small brands — storefront, backend, auth and admin, end to end. Next.js, React, NestJS, PostgreSQL.",
   keywords: [
     "MERN Stack Developer",
     "React Developer",
@@ -61,9 +60,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: baseUrl.toString(),
-    title: "Murtuza Ahmed - MERN Stack Developer",
+    title: "Murtuza Ahmed — E-commerce Developer",
     description:
-      "Full-stack MERN developer specializing in modern web applications with React, Node.js, MongoDB, and Express.",
+      "Full-stack developer building online stores for small brands — storefront, backend, auth and admin, end to end.",
     siteName: "Murtuza Ahmed Portfolio",
     images: [
       new URL("/professional-developer-portrait.png", baseUrl).toString(),
@@ -71,9 +70,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Murtuza Ahmed - MERN Stack Developer",
+    title: "Murtuza Ahmed — E-commerce Developer",
     description:
-      "Full-stack MERN developer specializing in modern web applications with React, Node.js, MongoDB, and Express.",
+      "Full-stack developer building online stores for small brands — storefront, backend, auth and admin, end to end.",
     creator: "@murtuza_ahmed",
     images: [
       new URL("/professional-developer-portrait.png", baseUrl).toString(),
@@ -104,9 +103,9 @@ export default function RootLayout({
     "@type": "Person",
     name: "Murtuza Ahmed",
     url: siteUrl,
-    jobTitle: "MERN Stack Developer",
+    jobTitle: "Full-Stack Developer",
     description:
-      "Full-stack MERN developer specializing in modern web applications with React, Node.js, MongoDB, and Express.",
+      "Full-stack developer building online stores for small brands — storefront, backend, auth and admin, end to end.",
     knowsAbout: [
       "React",
       "Next.js",
@@ -121,22 +120,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${hankenGrotesk.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
+      className={`dark ${hankenGrotesk.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-full bg-background dark:text-white font-sans antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <main className="flex-1">{children}</main>
-        </ThemeProvider>
+        <main className="flex-1">{children}</main>
         <SpeedInsights />
         <Analytics />
         <MicrosoftClarity />

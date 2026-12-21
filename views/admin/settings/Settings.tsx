@@ -15,13 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Save, Shield } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import axios from "axios";
@@ -245,29 +238,11 @@ export default function Settings() {
                   <CardHeader>
                     <CardTitle>Appearance</CardTitle>
                     <CardDescription>
-                      Theme and accent customization
+                      Accent customization
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="theme">Theme</Label>
-                        <Select
-                          value={form.theme}
-                          onValueChange={(value) =>
-                            set("theme", value as "light" | "dark" | "auto")
-                          }
-                        >
-                          <SelectTrigger id="theme">
-                            <SelectValue placeholder="Select theme" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="light">Light</SelectItem>
-                            <SelectItem value="dark">Dark</SelectItem>
-                            <SelectItem value="auto">Auto</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="accent-color">Accent Color</Label>
                         <div className="flex items-center gap-3">

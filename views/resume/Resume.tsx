@@ -414,7 +414,16 @@ export default function Resume() {
   const website = pick(resume?.website, CV.website).replace(/\/$/, "");
   const linkedin = pick(resume?.linkedin, CV.linkedin).replace(/\/$/, "");
   const github = pick(resume?.github, CV.github).replace(/\/$/, "");
-  const downloadUrl = pick(resume?.downloadUrl, CV.downloadUrl);
+  // Bundled PDF is the source of truth. An admin downloadUrl is honoured
+  // only when it is a same-origin relative path; absolute external URLs are
+  // ignored — the previous Cloudinary PDF URL returned HTTP 401 (Cloudinary
+  // blocks PDF delivery for this account), so visitors must never be sent
+  // there. To update the CV, replace public/resume-murtuza-ahmed.pdf.
+  const adminDownloadUrl = resume?.downloadUrl?.trim() ?? "";
+  const downloadUrl =
+    adminDownloadUrl.startsWith("/") && !adminDownloadUrl.startsWith("//")
+      ? adminDownloadUrl
+      : CV.downloadUrl;
 
   const experienceEntries: TimelineEntry[] =
     experience.length > 0
@@ -504,9 +513,13 @@ export default function Resume() {
             </dl>
 
             <div className="resume-no-print mt-10">
+              {/* Opens in a new tab so the resume page stays put; no
+                  `download` attribute — with target="_blank" it can leave
+                  an empty tab behind, and the PDF viewer offers saving. */}
               <a
                 href={downloadUrl}
-                download
+                target="_blank"
+                rel="noopener noreferrer"
                 className="forge-btn-primary group"
               >
                 <Download

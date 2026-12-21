@@ -1,11 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  ForgeEyebrow,
-  ForgeReveal,
-  ForgeSectionHeader,
-} from "@/components/forge";
+import { ForgeReveal } from "@/components/forge";
+import { ContactCta } from "@/components/contact-cta";
 import {
   Select,
   SelectContent,
@@ -20,7 +17,6 @@ import {
   AlertCircle,
   ChevronDown,
 } from "lucide-react";
-import Link from "next/link";
 import { WorkList } from "@/components/work-list";
 import type { Project } from "@/lib/types";
 
@@ -133,15 +129,22 @@ export default function Projects() {
     <div className="relative">
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="forge-hero-glow" />
-        <div className="forge-section text-center">
+        <div className="forge-hero-glow" aria-hidden="true" />
+        <div className="forge-section pb-10 md:pb-14">
           <ForgeReveal>
-            <ForgeEyebrow centered>Portfolio</ForgeEyebrow>
-            <h1 className="forge-h1">My Projects</h1>
-            <p className="forge-lead forge-lead-center">
-              A collection of projects I&apos;ve built — each one managed live
-              from my admin panel, showcasing MERN stack development and modern
-              web technologies.
+            <p className="font-mono text-sm font-semibold text-forge-mute">
+              Work{" "}
+              <span aria-hidden="true" className="text-forge-amber">
+                {"/>"}
+              </span>
+            </p>
+            <h1 className="forge-h1 mt-6 max-w-3xl">
+              Selected projects, built end to end.
+            </h1>
+            <p className="forge-lead mt-6 max-w-2xl">
+              Stores, dashboards and backends I have shipped — storefront,
+              API, auth and admin, not just the front page. Click a tile to
+              see it live.
             </p>
           </ForgeReveal>
         </div>
@@ -249,7 +252,7 @@ export default function Projects() {
                 <p className="text-sm text-muted-foreground">
                   {featuredOnly
                     ? "No featured projects right now. Try viewing all."
-                    : "Projects added from the admin panel will appear here."}
+                    : "Selected work is being updated — check the Lab on the home page meanwhile."}
                 </p>
               </div>
               {featuredOnly && (
@@ -300,27 +303,7 @@ export default function Projects() {
         )}
       </div>
 
-      {/* Call to Action */}
-      <section className="relative overflow-hidden">
-        <div className="forge-hero-glow" />
-        <div className="forge-section text-center">
-          <ForgeSectionHeader
-            eyebrow="Contact"
-            title="Interested in Working Together?"
-            lead="I'm always excited to take on new challenges and create amazing digital experiences. Let's discuss your next project!"
-          />
-          <ForgeReveal delay={100}>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/contact" className="forge-btn-primary">
-                Start a Project
-              </Link>
-              <Link href="/resume" className="forge-btn-ghost">
-                View My Resume
-              </Link>
-            </div>
-          </ForgeReveal>
-        </div>
-      </section>
+      <ContactCta />
     </div>
   );
 }

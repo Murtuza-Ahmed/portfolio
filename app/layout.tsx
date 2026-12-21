@@ -36,11 +36,11 @@ const baseUrl = new URL(
 export const metadata: Metadata = {
   metadataBase: baseUrl,
   title: {
-    default: "Murtuza Ahmed - MERN Stack Developer",
-    template: "%s | Murtuza Ahmed - MERN Stack Developer",
+    default: "Murtuza Ahmed — E-commerce Developer",
+    template: "%s | Murtuza Ahmed",
   },
   description:
-    "Full-stack MERN developer specializing in modern web applications with React, Node.js, MongoDB, and Express. Building scalable, user-focused solutions.",
+    "Full-stack developer building online stores for small brands — storefront, backend, auth and admin, end to end. Next.js, React, NestJS, PostgreSQL.",
   keywords: [
     "MERN Stack Developer",
     "React Developer",
@@ -60,9 +60,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: baseUrl.toString(),
-    title: "Murtuza Ahmed - MERN Stack Developer",
+    title: "Murtuza Ahmed — E-commerce Developer",
     description:
-      "Full-stack MERN developer specializing in modern web applications with React, Node.js, MongoDB, and Express.",
+      "Full-stack developer building online stores for small brands — storefront, backend, auth and admin, end to end.",
     siteName: "Murtuza Ahmed Portfolio",
     images: [
       new URL("/professional-developer-portrait.png", baseUrl).toString(),
@@ -70,9 +70,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Murtuza Ahmed - MERN Stack Developer",
+    title: "Murtuza Ahmed — E-commerce Developer",
     description:
-      "Full-stack MERN developer specializing in modern web applications with React, Node.js, MongoDB, and Express.",
+      "Full-stack developer building online stores for small brands — storefront, backend, auth and admin, end to end.",
     creator: "@murtuza_ahmed",
     images: [
       new URL("/professional-developer-portrait.png", baseUrl).toString(),
@@ -103,9 +103,9 @@ export default function RootLayout({
     "@type": "Person",
     name: "Murtuza Ahmed",
     url: siteUrl,
-    jobTitle: "MERN Stack Developer",
+    jobTitle: "Full-Stack Developer",
     description:
-      "Full-stack MERN developer specializing in modern web applications with React, Node.js, MongoDB, and Express.",
+      "Full-stack developer building online stores for small brands — storefront, backend, auth and admin, end to end.",
     knowsAbout: [
       "React",
       "Next.js",
